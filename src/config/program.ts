@@ -17,6 +17,12 @@ export const CONTACT_EMAIL = "carmen@inspiratech.lat";
  */
 export const USE_NEW_ENROLLMENT_FORM = false;
 
+/**
+ * Clave PÚBLICA de Cloudflare Turnstile (anti-spam). Vacía = sin verificación.
+ * Si se llena, hay que crear también el secreto TURNSTILE_SECRET_KEY en Cloudflare.
+ */
+export const TURNSTILE_SITE_KEY = "";
+
 export const program = {
   name: "No-code Builders desde 0",
   cohort: "Cohorte 8",

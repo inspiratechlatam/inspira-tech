@@ -1,6 +1,7 @@
 import React from "react";
 import { Award, CalendarDays, MonitorPlay, Rocket } from "lucide-react";
 import EnrollButton from "./EnrollButton";
+import { useCurrentPrice } from "@/hooks/useCurrentPrice";
 import {
   firstClassLabel,
   getEnrollmentPhase,
@@ -11,13 +12,15 @@ import {
 
 const Hero = () => {
   const phase = getEnrollmentPhase();
+  const current = useCurrentPrice();
+  const priceLabel = `${current.tier === "early_bird" ? "Early bird" : "Precio"} S/${current.price}`;
 
   const priceNote =
     phase === "pre"
-      ? `Cupos limitados · Inscripciones desde el ${paymentsOpenLabel().toLowerCase()} · Early bird S/${program.earlyBird.price}`
+      ? `Cupos limitados · Inscripciones desde el ${paymentsOpenLabel().toLowerCase()} · ${priceLabel}`
       : phase === "closed"
         ? `Inscripciones cerradas · Próxima cohorte: ${program.nextCohortLabel}`
-        : `Cupos limitados · Early bird S/${program.earlyBird.price} · Inscripciones hasta el ${paymentsCloseLabel().toLowerCase()}`;
+        : `Cupos limitados · ${priceLabel} · Inscripciones hasta el ${paymentsCloseLabel().toLowerCase()}`;
 
   const stats = [
     { icon: CalendarDays, value: `${program.sessions} semanas`, label: "1 sesión en vivo por semana" },

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,9 +8,11 @@ import Footer from "@/components/Footer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { track } from "@/lib/analytics";
-import { submitEnrollment } from "@/lib/enrollment";
+import { submitEnrollment, type FailureReason } from "@/lib/enrollment";
+import { useCurrentPrice } from "@/hooks/useCurrentPrice";
+import Turnstile from "@/components/Turnstile";
 import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "@/config/enrollmentOptions";
-import { CONTACT_EMAIL, LEGACY_FORM_URL, firstClassLabel, program } from "@/config/program";
+import { CONTACT_EMAIL, LEGACY_FORM_URL, TURNSTILE_SITE_KEY, firstClassLabel, program } from "@/config/program";
 
 const DIAL_CODES = [
   { code: "+51", label: "Perú +51" },
@@ -63,8 +65,14 @@ const selectClass =
   "h-11 w-full rounded-md border border-input bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
 const Inscripcion = () => {
-  const [status, setStatus] = useState<"idle" | "sending" | "saved" | "unavailable" | "closed" | "error">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "saved" | "unavailable" | Exclude<FailureReason, "not_configured">
+  >("idle");
   const started = useRef(false);
+  const current = useCurrentPrice();
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const onToken = useCallback((token: string) => setTurnstileToken(token), []);
 
   const {
     register,
@@ -112,10 +120,14 @@ const Inscripcion = () => {
       mayorEdad: values.mayorEdad,
       acepto: values.acepto,
       website: values.website ?? "",
+      turnstileToken,
     });
 
     if ("reason" in result) {
       setStatus(result.reason === "not_configured" ? "unavailable" : result.reason);
+      // Cada token de verificación sirve una sola vez.
+      setAttempt((n) => n + 1);
+      window.scrollTo({ top: 0 });
       return;
     }
     track("Enrollment Saved", { form: "inscripcion" });
@@ -158,6 +170,22 @@ const Inscripcion = () => {
           {status === "closed" && (
             <div role="status" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
               Las inscripciones de esta cohorte ya cerraron. Escríbenos a {CONTACT_EMAIL} para enterarte de la próxima.
+            </div>
+          )}
+          {status === "captcha" && (
+            <div role="alert" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+              Completa la verificación de seguridad y vuelve a enviar el formulario.
+            </div>
+          )}
+          {status === "contact" && (
+            <div role="alert" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+              No pudimos generar un nuevo pago para ese correo. Escríbenos a {CONTACT_EMAIL} y lo revisamos.
+            </div>
+          )}
+          {status === "payment_error" && (
+            <div role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+              Guardamos tus datos, pero no pudimos abrir el pago. No se hizo ningún cobro. Vuelve a intentarlo en unos
+              minutos o escríbenos a {CONTACT_EMAIL}.
             </div>
           )}
           {status === "error" && (
@@ -318,6 +346,8 @@ const Inscripcion = () => {
               {errors.acepto && <p className="mt-1 text-sm text-red-600">{errors.acepto.message}</p>}
             </div>
 
+            {TURNSTILE_SITE_KEY && <Turnstile siteKey={TURNSTILE_SITE_KEY} onToken={onToken} resetKey={attempt} />}
+
             <button
               type="submit"
               disabled={status === "sending"}
@@ -326,8 +356,10 @@ const Inscripcion = () => {
               {status === "sending" ? "Enviando..." : "Continuar al pago"}
             </button>
             <p className="text-center text-xs text-gray-500">
-              Early bird S/{program.earlyBird.price} con cupos limitados; luego S/
-              {program.regular.price}.
+              {current.tier === "early_bird"
+                ? `Early bird S/${current.price} con cupos limitados; luego S/${program.regular.price}.`
+                : `Precio: S/${current.price}.`}{" "}
+              El pago se hace en soles con Mercado Pago.
             </p>
             {/* Campo trampa contra bots: oculto para las personas. */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
