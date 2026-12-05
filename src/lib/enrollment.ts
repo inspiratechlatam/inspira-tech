@@ -1,7 +1,6 @@
 /**
  * Envío del formulario de inscripción a la API propia (worker/inscripciones.ts).
- * Hoy guarda los datos como "pendiente". En la fase de pago la API devolverá además
- * `checkoutUrl` (Mercado Pago, Checkout Pro).
+ * Si el pago está activado, la API devuelve `checkoutUrl` (Mercado Pago, Checkout Pro).
  */
 import { getUtm } from "@/lib/analytics";
 
@@ -21,11 +20,17 @@ export type EnrollmentData = {
   acepto: boolean;
   /** Campo trampa contra bots: siempre vacío para personas. */
   website: string;
+  /** Token de Cloudflare Turnstile; vacío si la verificación no está activada. */
+  turnstileToken: string;
 };
+
+const KNOWN_REASONS = ["not_configured", "closed", "captcha", "contact", "payment_error"] as const;
+
+export type FailureReason = (typeof KNOWN_REASONS)[number] | "error";
 
 export type EnrollmentResult =
   | { ok: true; checkoutUrl?: string }
-  | { ok: false; reason: "not_configured" | "closed" | "error" };
+  | { ok: false; reason: FailureReason };
 
 export const submitEnrollment = async (data: EnrollmentData): Promise<EnrollmentResult> => {
   try {
@@ -37,7 +42,7 @@ export const submitEnrollment = async (data: EnrollmentData): Promise<Enrollment
     });
     const result = await response.json();
     if (response.ok && result.ok === true) return { ok: true, checkoutUrl: result.checkoutUrl };
-    if (result.reason === "not_configured" || result.reason === "closed") return { ok: false, reason: result.reason };
+    if (KNOWN_REASONS.includes(result.reason)) return { ok: false, reason: result.reason };
     return { ok: false, reason: "error" };
   } catch {
     return { ok: false, reason: "error" };

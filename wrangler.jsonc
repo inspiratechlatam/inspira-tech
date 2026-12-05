@@ -1,6 +1,6 @@
 // Cloudflare Workers: publica la web compilada (carpeta dist) y la API (carpeta worker).
 // "single-page-application" hace que rutas como /inscripcion o /terminos carguen la app.
-// El secreto DATABASE_URL se configura en el panel de Cloudflare, no aquí.
+// Los secretos (base de datos, pagos, Airtable) se configuran en el panel de Cloudflare, no aquí.
 {
   "name": "inspira-tech",
   "main": "worker/index.ts",
@@ -11,5 +11,7 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Reintento de la copia a Airtable, una vez por hora.
+  "triggers": { "crons": ["7 * * * *"] }
 }

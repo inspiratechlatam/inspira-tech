@@ -4,7 +4,7 @@ import { CONTACT_EMAIL } from "@/config/program";
 
 // BORRADOR BASE: debe ser revisado por la persona responsable de lo legal antes de publicarse.
 const Privacidad = () => (
-  <LegalPage title="Política de privacidad" updated="noviembre de 2026">
+  <LegalPage title="Política de privacidad" updated="diciembre de 2026">
     <p>
       En Inspira Tech cuidamos tus datos. Esta política explica qué datos recogemos cuando te inscribes en nuestros
       programas o navegas en esta web, para qué los usamos y cómo puedes ejercer tus derechos.
@@ -34,8 +34,9 @@ const Privacidad = () => (
 
     <h2>Con quién los compartimos</h2>
     <p>
-      Usamos proveedores que nos ayudan a operar el programa, como la pasarela de pago, las herramientas donde
-      gestionamos las inscripciones y la herramienta de analítica. Solo reciben los datos necesarios para su función.
+      Usamos proveedores que nos ayudan a operar el programa: Mercado Pago (pagos), Cloudflare (alojamiento y
+      seguridad), Neon (base de datos), Airtable (gestión de inscripciones) y Mixpanel (analítica, solo si aceptas las
+      cookies). Solo reciben los datos necesarios para su función y pueden procesarlos fuera de tu país.
     </p>
 
     <h2>Tus derechos</h2>

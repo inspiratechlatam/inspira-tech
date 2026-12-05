@@ -1,0 +1,25 @@
+/** Consulta SQL con parámetros (plantilla etiquetada), como la que entrega el driver de Neon. */
+export type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<any>;
+
+/** Secretos: se configuran en Cloudflare, nunca en el repositorio. */
+export type Env = {
+  ASSETS: { fetch: (request: Request) => Promise<Response> };
+  DATABASE_URL?: string;
+  /** Mercado Pago. El pago se activa solo si están los dos. */
+  MP_ACCESS_TOKEN?: string;
+  MP_WEBHOOK_SECRET?: string;
+  /** Airtable. La copia se activa solo si están los dos. */
+  AIRTABLE_TOKEN?: string;
+  AIRTABLE_BASE_ID?: string;
+  /** Cloudflare Turnstile (anti-spam). Opcional. */
+  TURNSTILE_SECRET_KEY?: string;
+};
+
+export const paymentsEnabled = (env: Partial<Env>) => Boolean(env.MP_ACCESS_TOKEN && env.MP_WEBHOOK_SECRET);
+export const airtableEnabled = (env: Partial<Env>) => Boolean(env.AIRTABLE_TOKEN && env.AIRTABLE_BASE_ID);
+
+export const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+  });

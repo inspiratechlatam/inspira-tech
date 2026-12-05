@@ -7,17 +7,22 @@ type TeamMember = {
   role: string;
   /** Si no hay foto todavía, se muestran las iniciales. */
   avatar?: string;
+  linkedin?: string;
 };
 
 // Para sumar a alguien: agrega una línea aquí con su nombre, rol y (opcional) la ruta de su foto
 // (las fotos nuevas van en public/team). Sin foto se muestran las iniciales.
 const teamMembers: TeamMember[] = [
   { name: "Carmen Nepo", role: "Founder de Inspira Tech", avatar: "/team/carmen-nepo.png" },
-  { name: "Carolina Carbajal", role: "Community Lead", avatar: "/team/carolina-carbajal.png" },
   { name: "Mauro Quinteros", role: "Experience & Tech Coordination", avatar: "/team/mauro-quinteros.png" },
-  { name: "Cris Richard Chavez", role: "People Team", avatar: "/team/cris-richard-chavez.png" },
   { name: "Aranzazu Caballero", role: "Community Team", avatar: "/team/aranzazu-caballero.png" },
   { name: "Jennifer Gutierrez", role: "Product & Growth Coordinator", avatar: "/team/jennifer-gutierrez.png" },
+  {
+    name: "Fátima Armacanqui",
+    role: "Marketing Team",
+    avatar: "/team/fatima-armacanqui.png",
+    linkedin: "https://www.linkedin.com/in/fatimaarmacanqui/",
+  },
 ];
 
 // Flechas debajo del carrusel (anulan el posicionamiento absoluto por defecto)
@@ -69,6 +74,17 @@ const Team = () => (
                 <figcaption className="absolute inset-x-0 bottom-0 p-5 text-white">
                   <p className="font-montserrat text-lg font-bold leading-tight">{member.name}</p>
                   <p className="mt-1 text-sm font-medium text-inspira-turquoise">{member.role}</p>
+                  {member.linkedin && (
+                    <a
+                      href={member.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`LinkedIn de ${member.name}`}
+                      className="mt-2 inline-block text-xs font-semibold text-white underline"
+                    >
+                      LinkedIn
+                    </a>
+                  )}
                 </figcaption>
               </figure>
             </CarouselItem>

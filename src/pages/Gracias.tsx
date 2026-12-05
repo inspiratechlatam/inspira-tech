@@ -5,8 +5,8 @@ import Footer from "@/components/Footer";
 import { CONTACT_EMAIL, firstClassLabel } from "@/config/program";
 
 /**
- * Página de retorno del pago. Mercado Pago (Checkout Pro) volverá aquí con
- * ?estado=ok | pendiente | error (se configura el Día 2).
+ * Página de retorno del pago. Mercado Pago (Checkout Pro) vuelve aquí con
+ * ?estado=ok | pendiente | error. Es solo informativa: el pago se confirma en el servidor.
  */
 const Gracias = () => {
   const [params] = useSearchParams();
@@ -15,7 +15,7 @@ const Gracias = () => {
   const content = {
     ok: {
       title: "¡Listo, ya eres parte del programa! 🎉",
-      text: `Recibimos tu pago. En los próximos minutos te llegará un correo de bienvenida con los siguientes pasos. Nos vemos el ${firstClassLabel().toLowerCase()}.`,
+      text: `Recibimos tu pago. Te escribiremos con los siguientes pasos. Nos vemos el ${firstClassLabel().toLowerCase()}.`,
     },
     pendiente: {
       title: "Tu pago está pendiente",

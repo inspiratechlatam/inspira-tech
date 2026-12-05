@@ -2,27 +2,41 @@
  * Servidor en Cloudflare Workers. Atiende /api/*; el resto es la web compilada (dist).
  */
 import { neon } from "@neondatabase/serverless";
-import { handleEnrollment, json, type Sql } from "./inscripciones";
+import { syncOutstanding } from "./airtable";
+import { airtableEnabled, json, type Env, type Sql } from "./env";
+import { handleEnrollment } from "./inscripciones";
+import { handlePrice } from "./price";
+import { handleWebhook } from "./webhook";
 
-type Env = {
-  ASSETS: { fetch: (request: Request) => Promise<Response> };
-  /** Secreto: cadena de conexión de Neon. Se configura en Cloudflare, nunca en el repositorio. */
-  DATABASE_URL?: string;
+type Context = { waitUntil: (task: Promise<unknown>) => void };
+
+const connect = (env: Env): Sql | null => {
+  if (!env.DATABASE_URL) return null;
+  const sql = neon(env.DATABASE_URL);
+  // El límite de tiempo (por consulta) evita que la persona se quede en "Enviando..." si la base no responde.
+  return (strings, ...values) =>
+    sql.query(
+      strings.reduce((text, part, i) => `${text}$${i}${part}`),
+      values,
+      { fetchOptions: { signal: AbortSignal.timeout(10_000) } },
+    );
 };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: Context): Promise<Response> {
     const { pathname } = new URL(request.url);
+    if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
-    if (pathname === "/api/inscripciones") {
-      // El límite de tiempo evita que la persona se quede en "Enviando..." si la base no responde.
-      const sql = env.DATABASE_URL
-        ? (neon(env.DATABASE_URL, { fetchOptions: { signal: AbortSignal.timeout(10_000) } }) as unknown as Sql)
-        : null;
-      return handleEnrollment(request, sql);
-    }
-    if (pathname.startsWith("/api/")) return json({ ok: false, reason: "not_found" }, 404);
+    const defer = (task: Promise<unknown>) => ctx.waitUntil(task);
+    if (pathname === "/api/inscripciones") return handleEnrollment(request, connect(env), { env, defer });
+    if (pathname === "/api/webhooks/mercadopago") return handleWebhook(request, env, connect(env), defer);
+    if (pathname === "/api/precio" && request.method === "GET") return handlePrice(env, connect(env));
+    return json({ ok: false, reason: "not_found" }, 404);
+  },
 
-    return env.ASSETS.fetch(request);
+  /** Cada hora: copia a Airtable lo que haya quedado pendiente. */
+  async scheduled(_event: unknown, env: Env, ctx: Context) {
+    const sql = airtableEnabled(env) ? connect(env) : null;
+    if (sql) ctx.waitUntil(syncOutstanding(sql, env));
   },
 };

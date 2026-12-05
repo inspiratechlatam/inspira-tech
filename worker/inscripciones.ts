@@ -1,14 +1,17 @@
 /**
- * POST /api/inscripciones: valida los datos en el servidor y los guarda como "pendiente".
+ * POST /api/inscripciones: valida los datos en el servidor, los guarda como "pendiente"
+ * y, si el pago está activado, devuelve el enlace de Mercado Pago.
  */
 import { z } from "zod";
 import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "../src/config/enrollmentOptions";
 import { getEnrollmentPhase, program } from "../src/config/program";
+import { syncInscription } from "./airtable";
+import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES } from "./config";
+import { airtableEnabled, json, paymentsEnabled, type Env, type Sql } from "./env";
+import { createPreference, type Fetch } from "./mercadopago";
+import { verifyTurnstile } from "./turnstile";
 
-/** Consulta SQL con parámetros (plantilla etiquetada), como la que entrega el driver de Neon. */
-export type Sql = (strings: TemplateStringsArray, ...values: unknown[]) => Promise<unknown>;
-
-const MAX_BODY_BYTES = 10_000;
+const MAX_BODY_BYTES = 12_000;
 
 /** Fecha y hora actual en Perú, para calcular la edad igual que la ve la persona. */
 const nowInPeru = (now: Date) => new Date(now.toLocaleString("en-US", { timeZone: "America/Lima" }));
@@ -37,15 +40,20 @@ const schema = z.object({
     .default({}),
   /** Campo trampa: las personas no lo ven; si llega lleno, es un bot. */
   website: z.string().max(200).optional(),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
-export const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
-  });
+type Options = {
+  env?: Partial<Env>;
+  now?: Date;
+  /** Tareas que siguen después de responder (copia a Airtable). */
+  defer?: (task: Promise<unknown>) => void;
+  fetchFn?: Fetch;
+};
 
-export const handleEnrollment = async (request: Request, sql: Sql | null, now: Date = new Date()) => {
+export const handleEnrollment = async (request: Request, sql: Sql | null, options: Options = {}) => {
+  const { env = {}, now = new Date(), defer = () => {}, fetchFn = fetch } = options;
+
   if (request.method !== "POST") return json({ ok: false, reason: "method_not_allowed" }, 405);
 
   // Solo se aceptan envíos hechos desde la propia web.
@@ -80,10 +88,21 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, now: D
   if (getEnrollmentPhase(now) === "closed") return json({ ok: false, reason: "closed" }, 409);
   if (!sql) return json({ ok: false, reason: "not_configured" }, 503);
 
+  if (env.TURNSTILE_SECRET_KEY) {
+    const human = await verifyTurnstile(
+      env.TURNSTILE_SECRET_KEY,
+      data.turnstileToken ?? "",
+      request.headers.get("cf-connecting-ip"),
+      fetchFn,
+    );
+    if (!human) return json({ ok: false, reason: "captcha" }, 403);
+  }
+
+  let id: string | null = null;
   try {
     // Si la persona vuelve a enviar el formulario, se actualiza su registro pendiente.
     // Un registro pagado, becado, rechazado o reembolsado nunca se sobrescribe desde la web.
-    await sql`
+    const rows = await sql`
       insert into inscripciones
         (cohorte, nombre, apellidos, correo, celular, pais, fecha_nacimiento, motivos, fuente, utm, acepto_terminos_en)
       values
@@ -101,13 +120,56 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, now: D
         acepto_terminos_en = excluded.acepto_terminos_en,
         actualizado_en = now()
       where inscripciones.estado = 'pendiente' and inscripciones.tipo = 'pagante'
+      returning id
     `;
+    id = rows[0] ? String(rows[0].id) : null;
   } catch (error) {
     // Sin datos personales en los registros del servidor.
     console.error("inscripciones: error al guardar", (error as { code?: string })?.code ?? "desconocido");
     return json({ ok: false, reason: "error" }, 500);
   }
 
-  // Misma respuesta si el correo ya existía: no revelamos quién está inscrito.
-  return json({ ok: true });
+  const syncLater = () => {
+    if (id && airtableEnabled(env)) defer(syncInscription(sql, env, id, fetchFn));
+  };
+
+  if (!paymentsEnabled(env)) {
+    syncLater();
+    // Misma respuesta si el correo ya existía: no revelamos quién está inscrito.
+    return json({ ok: true });
+  }
+  // Ese correo ya tiene un registro que no admite un nuevo cobro desde la web.
+  if (!id) return json({ ok: false, reason: "contact" }, 409);
+
+  try {
+    const [slot] = await sql`
+      select o_precio_tipo, o_monto::float8 as o_monto
+      from reservar_cupo(${id}, ${EARLY_BIRD_SLOTS}, ${RESERVATION_MINUTES}, ${program.earlyBird.price},
+        ${program.regular.price}, ${CURRENCY})`;
+    if (!slot) return json({ ok: false, reason: "contact" }, 409);
+
+    const preference = await createPreference(
+      env.MP_ACCESS_TOKEN!,
+      {
+        inscripcionId: id,
+        nombre: data.nombre,
+        apellidos: data.apellidos,
+        correo: data.correo,
+        precioTipo: slot.o_precio_tipo,
+        monto: Number(slot.o_monto),
+        expiresAt: new Date(now.getTime() + RESERVATION_MINUTES * 60_000),
+        siteOrigin: new URL(request.url).origin,
+      },
+      fetchFn,
+    );
+    await sql`update inscripciones set mp_preference_id = ${preference.id}, actualizado_en = now() where id = ${id}`;
+    syncLater();
+    return json({ ok: true, checkoutUrl: preference.checkoutUrl });
+  } catch (error) {
+    console.error("inscripciones: no se pudo crear el cobro", id, (error as Error).message.slice(0, 120));
+    // Sin cobro creado, el cupo apartado se libera de inmediato.
+    await sql`update inscripciones set reserva_vence_en = null where id = ${id} and estado = 'pendiente'`.catch(() => {});
+    syncLater();
+    return json({ ok: false, reason: "payment_error" }, 502);
+  }
 };
