@@ -15,7 +15,7 @@ const teamMembers: TeamMember[] = [
   { name: "Carmen Nepo", role: "Founder de Inspira Tech", avatar: "/team/carmen-nepo.png" },
   { name: "Carolina Carbajal", role: "Community Lead", avatar: "/team/carolina-carbajal.png" },
   { name: "Mauro Quinteros", role: "Experience & Tech Coordination", avatar: "/team/mauro-quinteros.png" },
-  { name: "Cris Richard Chavez", role: "People Team", avatar: "/lovable-uploads/1eab4190-3fbe-4bb7-9d14-b7be3c3d4f70.png" },
+  { name: "Cris Richard Chavez", role: "People Team", avatar: "/team/cris-richard-chavez.png" },
   { name: "Aranzazu Caballero", role: "Community Team", avatar: "/team/aranzazu-caballero.png" },
   { name: "Jennifer Gutierrez", role: "Product & Growth Coordinator", avatar: "/team/jennifer-gutierrez.png" },
 ];
