@@ -1,10 +1,7 @@
 /**
- * Envío del formulario de inscripción.
- *
- * HOY es un stub: no envía nada a ningún lado.
- * Día 2 (pago): completar `submitEnrollment` para que llame al webhook de n8n
- * (VITE_CHECKOUT_WEBHOOK_URL), reciba el link de pago de Mercado Pago
- * (Checkout Pro) y devuelva `{ ok: true, checkoutUrl }`.
+ * Envío del formulario de inscripción a la API propia (worker/inscripciones.ts).
+ * Hoy guarda los datos como "pendiente". En la fase de pago la API devolverá además
+ * `checkoutUrl` (Mercado Pago, Checkout Pro).
  */
 import { getUtm } from "@/lib/analytics";
 
@@ -20,20 +17,29 @@ export type EnrollmentData = {
   /** Motivos por los que quiere formar parte (opciones elegidas) */
   motivos: string[];
   fuente: string;
+  mayorEdad: boolean;
+  acepto: boolean;
+  /** Campo trampa contra bots: siempre vacío para personas. */
+  website: string;
 };
 
 export type EnrollmentResult =
-  | { ok: true; checkoutUrl: string }
-  | { ok: false; reason: "not_configured" | "not_implemented" | "error" };
+  | { ok: true; checkoutUrl?: string }
+  | { ok: false; reason: "not_configured" | "closed" | "error" };
 
 export const submitEnrollment = async (data: EnrollmentData): Promise<EnrollmentResult> => {
-  const webhookUrl = import.meta.env.VITE_CHECKOUT_WEBHOOK_URL as string | undefined;
-  if (!webhookUrl) return { ok: false, reason: "not_configured" };
-
-  // TODO (Día 2): POST a `webhookUrl` con { ...data, utm: getUtm() } y devolver
-  // { ok: true, checkoutUrl: <init_point de Mercado Pago> }.
-  // Los UTM ya se guardan en la sesión (ver analytics.ts) para enviarlos aquí.
-  void getUtm;
-  void data;
-  return { ok: false, reason: "not_implemented" };
+  try {
+    const response = await fetch("/api/inscripciones", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ...data, utm: getUtm() }),
+      signal: AbortSignal.timeout?.(15000),
+    });
+    const result = await response.json();
+    if (response.ok && result.ok === true) return { ok: true, checkoutUrl: result.checkoutUrl };
+    if (result.reason === "not_configured" || result.reason === "closed") return { ok: false, reason: result.reason };
+    return { ok: false, reason: "error" };
+  } catch {
+    return { ok: false, reason: "error" };
+  }
 };

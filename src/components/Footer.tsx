@@ -65,10 +65,10 @@ const Footer = () => {
             <h3 className="text-lg font-semibold mb-4">Contáctanos</h3>
             <p className="text-gray-300 mb-2">¿Tienes alguna pregunta? Escríbenos</p>
             <a 
-              href="mailto:inspiratech.latam@gmail.com" 
+              href="mailto:carmen@inspiratech.lat" 
               className="text-inspira-turquoise hover:text-white transition-colors"
             >
-              inspiratech.latam@gmail.com
+              carmen@inspiratech.lat
             </a>
           </div>
         </div>
