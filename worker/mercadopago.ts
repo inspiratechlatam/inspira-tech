@@ -1,6 +1,6 @@
 /** Mercado Pago (Checkout Pro): crear el cobro, consultar pagos y verificar notificaciones. */
 import { program } from "../src/config/program";
-import { CURRENCY, EXCLUDED_PAYMENT_TYPES } from "./config";
+import { CURRENCY, EXCLUDED_PAYMENT_TYPES, SEND_PAYER_TO_MP } from "./config";
 
 const API = "https://api.mercadopago.com";
 
@@ -35,7 +35,7 @@ export const createPreference = async (token: string, input: PreferenceInput, fe
         unit_price: input.monto,
       },
     ],
-    payer: { name: input.nombre, surname: input.apellidos, email: input.correo },
+    ...(SEND_PAYER_TO_MP ? { payer: { name: input.nombre, surname: input.apellidos, email: input.correo } } : {}),
     external_reference: externalReference(input.inscripcionId),
     metadata: { precio_tipo: input.precioTipo, monto: input.monto },
     back_urls: {
