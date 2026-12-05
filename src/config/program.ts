@@ -97,11 +97,11 @@ export type EnrollCta = {
 };
 
 export const getEnrollCta = (phase: EnrollmentPhase = getEnrollmentPhase()): EnrollCta => {
-  // Mientras el pago no esté conectado, el botón queda como siempre: va al Airtable.
+  // Mientras el pago no esté conectado, el botón sigue yendo al formulario de Airtable.
   if (!USE_NEW_ENROLLMENT_FORM) {
     return {
-      label: "Aplica al Programa No-code Builders",
-      shortLabel: "Únete",
+      label: "Reserva tu cupo",
+      shortLabel: "Reserva tu cupo",
       href: LEGACY_FORM_URL,
       external: true,
     };

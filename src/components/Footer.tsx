@@ -10,7 +10,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           <div>
             <img 
-              src="/lovable-uploads/7e16fc16-a8b3-4d35-ac95-3219a61be640.png" 
+              src="/images/logo-footer.png" 
               alt="Inspira Tech Logo" 
               className="h-12 mb-4" 
             />

@@ -63,7 +63,7 @@ const Navbar = () => {
       <div className="max-w-7xl mx-auto flex justify-between items-center">
         <Link to="/" className="flex items-center">
           <img 
-            src="/lovable-uploads/6d7e7d52-a1a8-49c1-a88e-df9588ee9f22.png" 
+            src="/images/logo-navbar.png" 
             alt="Inspira Tech Logo"
             className="h-8 w-auto"
           />

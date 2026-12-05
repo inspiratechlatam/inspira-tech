@@ -1,0 +1,11 @@
+// Cloudflare Workers: publica la web compilada (carpeta dist).
+// "single-page-application" hace que rutas como /inscripcion o /terminos carguen la app.
+// Las rutas de servidor (/api) se agregarán aquí en la siguiente fase.
+{
+  "name": "inspira-tech",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

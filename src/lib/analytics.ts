@@ -9,8 +9,7 @@ import mixpanel from "mixpanel-browser";
 
 /**
  * Token de proyecto de Mixpanel (Project Settings > Project Token). Es público: va en el navegador.
- * Se lee de VITE_MIXPANEL_TOKEN (.env.local) o, si no existe, de esta constante
- * (útil en Lovable, que no siempre usa archivos .env).
+ * Se lee de la variable VITE_MIXPANEL_TOKEN o, si no existe, de esta constante.
  */
 const MIXPANEL_PUBLIC_TOKEN = "59bbbbd8fd986a0d21c0a5322a43d7d8";
 /** Solo si el proyecto de Mixpanel está en la región de la UE: "https://api-eu.mixpanel.com" */
