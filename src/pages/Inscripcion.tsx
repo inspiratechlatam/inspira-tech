@@ -9,9 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { track } from "@/lib/analytics";
 import { submitEnrollment } from "@/lib/enrollment";
-import { LEGACY_FORM_URL, firstClassLabel, program } from "@/config/program";
-
-const COUNTRIES = ["Perú", "Argentina", "Bolivia", "Brasil", "Chile", "Colombia", "Ecuador", "México", "Otro"] as const;
+import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "@/config/enrollmentOptions";
+import { CONTACT_EMAIL, LEGACY_FORM_URL, firstClassLabel, program } from "@/config/program";
 
 const DIAL_CODES = [
   { code: "+51", label: "Perú +51" },
@@ -26,36 +25,7 @@ const DIAL_CODES = [
   { code: "+34", label: "España +34" },
 ] as const;
 
-const MOTIVES = [
-  "Mejorar mis habilidades digitales",
-  "Construir un proyecto propio",
-  "Potenciar mi perfil profesional",
-  "Conectar con una comunidad",
-  "Dar el salto al mundo tech",
-  "Otro",
-] as const;
-
-const SOURCES = [
-  "Instagram de Inspira Tech",
-  "LinkedIn de Inspira Tech",
-  "Un amigo o conocido me lo recomendó",
-  "Grupo de WhatsApp",
-  "Google",
-  "Charla o conferencia",
-  "Otro",
-] as const;
-
 const MIN_AGE = program.minAge;
-
-/** Edad cumplida hoy a partir de una fecha AAAA-MM-DD (NaN si la fecha no es válida). */
-const ageFrom = (iso: string) => {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return NaN;
-  const today = new Date();
-  let age = today.getFullYear() - y;
-  if (today.getMonth() + 1 < m || (today.getMonth() + 1 === m && today.getDate() < d)) age -= 1;
-  return age;
-};
 
 /** Fecha máxima que se puede elegir (hoy hace MIN_AGE años), en formato AAAA-MM-DD. */
 const maxBirthDate = () => {
@@ -83,6 +53,7 @@ const schema = z.object({
   motivos: z.array(z.string()).min(1, "Elige al menos una opción"),
   fuente: z.string().min(1, "Cuéntanos cómo nos conociste"),
   acepto: z.literal(true, { errorMap: () => ({ message: "Debes aceptar para continuar" }) }),
+  website: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -92,7 +63,7 @@ const selectClass =
   "h-11 w-full rounded-md border border-input bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring";
 
 const Inscripcion = () => {
-  const [status, setStatus] = useState<"idle" | "sending" | "unavailable" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "saved" | "unavailable" | "closed" | "error">("idle");
   const started = useRef(false);
 
   const {
@@ -103,7 +74,7 @@ const Inscripcion = () => {
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { codigoPais: "+51", pais: "", fuente: "", motivos: [] },
+    defaultValues: { codigoPais: "+51", pais: "", fuente: "", motivos: [], website: "" },
   });
 
   const selectedMotives = watch("motivos") ?? [];
@@ -138,14 +109,23 @@ const Inscripcion = () => {
       fechaNacimiento: values.fechaNacimiento,
       motivos: values.motivos,
       fuente: values.fuente,
+      mayorEdad: values.mayorEdad,
+      acepto: values.acepto,
+      website: values.website ?? "",
     });
 
-    if ("checkoutUrl" in result) {
+    if ("reason" in result) {
+      setStatus(result.reason === "not_configured" ? "unavailable" : result.reason);
+      return;
+    }
+    track("Enrollment Saved", { form: "inscripcion" });
+    if (result.checkoutUrl) {
       track("Checkout Started", { form: "inscripcion" });
       window.location.assign(result.checkoutUrl);
       return;
     }
-    setStatus(result.reason === "error" ? "error" : "unavailable");
+    setStatus("saved");
+    window.scrollTo({ top: 0 });
   };
 
   return (
@@ -169,12 +149,24 @@ const Inscripcion = () => {
               .
             </div>
           )}
+          {status === "saved" && (
+            <div role="status" className="mt-6 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-900">
+              <strong>Guardamos tus datos.</strong> Tu cupo todavía no está confirmado: el pago en línea aún no está
+              habilitado. Si tienes dudas, escríbenos a {CONTACT_EMAIL}.
+            </div>
+          )}
+          {status === "closed" && (
+            <div role="status" className="mt-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+              Las inscripciones de esta cohorte ya cerraron. Escríbenos a {CONTACT_EMAIL} para enterarte de la próxima.
+            </div>
+          )}
           {status === "error" && (
             <div role="alert" className="mt-6 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
-              No pudimos continuar. Inténtalo de nuevo en unos minutos o escríbenos a inspiratech.latam@gmail.com.
+              No pudimos continuar. Inténtalo de nuevo en unos minutos o escríbenos a {CONTACT_EMAIL}.
             </div>
           )}
 
+          {status !== "saved" && (
           <form
             onSubmit={handleSubmit(onSubmit, onInvalid)}
             onFocusCapture={onFirstFocus}
@@ -337,7 +329,13 @@ const Inscripcion = () => {
               Early bird S/{program.earlyBird.price} con cupos limitados; luego S/
               {program.regular.price}.
             </p>
+            {/* Campo trampa contra bots: oculto para las personas. */}
+            <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+              <label htmlFor="website">No completes este campo</label>
+              <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
+            </div>
           </form>
+          )}
         </div>
       </main>
 

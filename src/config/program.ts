@@ -8,7 +8,7 @@
 export const LEGACY_FORM_URL =
   "https://airtable.com/appOeyR0YYocmg8ns/shrKBBfrPvCqiGkay";
 
-export const CONTACT_EMAIL = "inspiratech.latam@gmail.com";
+export const CONTACT_EMAIL = "carmen@inspiratech.lat";
 
 /**
  * INTERRUPTOR: cuando el formulario /inscripcion + el pago estén listos y
