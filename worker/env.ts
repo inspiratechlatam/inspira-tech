@@ -13,7 +13,11 @@ export type Env = {
   AIRTABLE_BASE_ID?: string;
   /** Cloudflare Turnstile (anti-spam). Opcional. */
   TURNSTILE_SECRET_KEY?: string;
+  /** Resend. El correo de bienvenida se activa solo si está. */
+  RESEND_API_KEY?: string;
 };
+
+export const emailEnabled = (env: Partial<Env>) => Boolean(env.RESEND_API_KEY);
 
 export const paymentsEnabled = (env: Partial<Env>) => Boolean(env.MP_ACCESS_TOKEN && env.MP_WEBHOOK_SECRET);
 export const airtableEnabled = (env: Partial<Env>) => Boolean(env.AIRTABLE_TOKEN && env.AIRTABLE_BASE_ID);

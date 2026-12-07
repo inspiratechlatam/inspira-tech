@@ -35,8 +35,8 @@ const Privacidad = () => (
     <h2>Con quién los compartimos</h2>
     <p>
       Usamos proveedores que nos ayudan a operar el programa: Mercado Pago (pagos), Cloudflare (alojamiento y
-      seguridad), Neon (base de datos), Airtable (gestión de inscripciones) y Mixpanel (analítica, solo si aceptas las
-      cookies). Solo reciben los datos necesarios para su función y pueden procesarlos fuera de tu país.
+      seguridad), Neon (base de datos), Airtable (gestión de inscripciones), Resend (envío de correos) y Mixpanel
+      (analítica, solo si aceptas las cookies). Solo reciben los datos necesarios para su función y pueden procesarlos fuera de tu país.
     </p>
 
     <h2>Tus derechos</h2>

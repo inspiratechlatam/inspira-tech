@@ -5,6 +5,7 @@
 import { program } from "../src/config/program";
 import { syncInscription } from "./airtable";
 import { CURRENCY } from "./config";
+import { sendWelcome } from "./email";
 import { airtableEnabled, json, paymentsEnabled, type Env, type Sql } from "./env";
 import { getPayment, inscripcionIdFrom, verifySignature, type Fetch, type Payment } from "./mercadopago";
 
@@ -84,6 +85,8 @@ export const handleWebhook = async (
     const { id, result } = await applyPayment(sql, payment);
     console.log("mercadopago:", result, id ?? "-");
     if (id && airtableEnabled(env)) defer(syncInscription(sql, env, id, fetchFn));
+    // Solo envía si la inscripción está pagada y aún no recibió el correo.
+    if (id) defer(sendWelcome(sql, env, id, fetchFn));
     return json({ ok: true });
   } catch (error) {
     console.error("mercadopago: no se pudo procesar", (error as Error).message.slice(0, 120));
