@@ -8,3 +8,5 @@ export const SEND_PAYER_TO_MP: boolean = false;
 /** Medios en efectivo: tardan en aprobarse y complican el límite de cupos. */
 export const EXCLUDED_PAYMENT_TYPES = ["ticket", "atm"];
 export const AIRTABLE_TABLES = { paid: "Pagados", pending: "Pendientes" } as const;
+/** Remitente del correo de bienvenida. El subdominio debe estar verificado en Resend. */
+export const EMAIL_FROM = "Inspira Tech <hola@correo.inspiratech.lat>";

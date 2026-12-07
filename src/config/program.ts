@@ -25,7 +25,7 @@ export const TURNSTILE_SITE_KEY = "";
 
 export const program = {
   name: "No-code Builders desde 0",
-  cohort: "Cohorte 8",
+  cohort: "Cohorte 6",
   // Edad mínima para inscribirse (mayoría de edad). Cámbiala aquí si cambia el requisito.
   minAge: 18,
   sessions: 8,

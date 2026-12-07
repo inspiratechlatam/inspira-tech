@@ -3,7 +3,8 @@
  */
 import { neon } from "@neondatabase/serverless";
 import { syncOutstanding } from "./airtable";
-import { airtableEnabled, json, type Env, type Sql } from "./env";
+import { sendOutstandingWelcomes } from "./email";
+import { airtableEnabled, emailEnabled, json, type Env, type Sql } from "./env";
 import { handleEnrollment } from "./inscripciones";
 import { handlePrice } from "./price";
 import { handleWebhook } from "./webhook";
@@ -34,9 +35,11 @@ export default {
     return json({ ok: false, reason: "not_found" }, 404);
   },
 
-  /** Cada hora: copia a Airtable lo que haya quedado pendiente. */
+  /** Cada hora: reintenta la copia a Airtable y los correos que hayan quedado pendientes. */
   async scheduled(_event: unknown, env: Env, ctx: Context) {
-    const sql = airtableEnabled(env) ? connect(env) : null;
-    if (sql) ctx.waitUntil(syncOutstanding(sql, env));
+    const sql = airtableEnabled(env) || emailEnabled(env) ? connect(env) : null;
+    if (!sql) return;
+    ctx.waitUntil(syncOutstanding(sql, env));
+    ctx.waitUntil(sendOutstandingWelcomes(sql, env));
   },
 };
