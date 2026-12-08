@@ -4,26 +4,28 @@
  */
 import { program } from "../src/config/program";
 import { syncInscription } from "./airtable";
-import { CURRENCY } from "./config";
+import { CURRENCY, TEST_PRICE } from "./config";
 import { sendWelcome } from "./email";
-import { airtableEnabled, json, paymentsEnabled, type Env, type Sql } from "./env";
+import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
 import { getPayment, inscripcionIdFrom, verifySignature, type Fetch, type Payment } from "./mercadopago";
 
 const PRICES: number[] = [program.earlyBird.price, program.regular.price];
 
 /** Aplica el estado de un pago a su inscripción. Se puede repetir sin duplicar nada. */
-export const applyPayment = async (sql: Sql, payment: Payment) => {
+export const applyPayment = async (sql: Sql, payment: Payment, env: Partial<Env> = {}) => {
   const id = inscripcionIdFrom(payment.external_reference);
   if (!id) return { id: null, result: "sin_referencia" };
   const paymentId = String(payment.id);
 
-  const [row] = await sql`select estado, monto::float8 as monto, mp_payment_id from inscripciones where id = ${id}`;
+  const [row] = await sql`
+    select estado, monto::float8 as monto, mp_payment_id, correo from inscripciones where id = ${id}`;
   if (!row) return { id: null, result: "sin_inscripcion" };
 
   if (payment.status === "approved") {
     const amount = Number(payment.transaction_amount);
     const expected = Number(payment.metadata?.monto ?? row.monto);
-    if (payment.currency_id !== CURRENCY || amount !== expected || !PRICES.includes(amount)) {
+    const validPrice = PRICES.includes(amount) || (amount === TEST_PRICE && isTestEmail(env, row.correo));
+    if (payment.currency_id !== CURRENCY || amount !== expected || !validPrice) {
       await sql`
         update inscripciones set observacion = ${`Revisar: pago ${paymentId} de ${amount} ${payment.currency_id} no coincide`},
           actualizado_en = now()
@@ -82,7 +84,7 @@ export const handleWebhook = async (
   try {
     const payment = await getPayment(env.MP_ACCESS_TOKEN!, dataId, fetchFn);
     if (!payment) return json({ ok: true, ignored: true });
-    const { id, result } = await applyPayment(sql, payment);
+    const { id, result } = await applyPayment(sql, payment, env);
     console.log("mercadopago:", result, id ?? "-");
     if (id && airtableEnabled(env)) defer(syncInscription(sql, env, id, fetchFn));
     // Solo envía si la inscripción está pagada y aún no recibió el correo.
