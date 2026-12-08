@@ -5,8 +5,8 @@ export const RESERVATION_MINUTES = 15;
 export const CURRENCY = "PEN";
 /** Importe de la prueba con pago real. Solo aplica al correo guardado en el secreto TEST_EMAIL. */
 export const TEST_PRICE = 5;
-/** Rellena en Mercado Pago el nombre y correo del formulario. Apagado mientras se descarta que bloquee el pago de prueba. */
-export const SEND_PAYER_TO_MP: boolean = false;
+/** Envía a Mercado Pago el nombre y correo del formulario: ayuda a que su antifraude apruebe el pago. */
+export const SEND_PAYER_TO_MP: boolean = true;
 /** Medios en efectivo: tardan en aprobarse y complican el límite de cupos. */
 export const EXCLUDED_PAYMENT_TYPES = ["ticket", "atm"];
 export const AIRTABLE_TABLES = { paid: "Pagados", pending: "Pendientes" } as const;
