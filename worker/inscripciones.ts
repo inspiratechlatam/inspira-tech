@@ -6,8 +6,8 @@ import { z } from "zod";
 import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "../src/config/enrollmentOptions";
 import { getEnrollmentPhase, program } from "../src/config/program";
 import { syncInscription } from "./airtable";
-import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES } from "./config";
-import { airtableEnabled, json, paymentsEnabled, type Env, type Sql } from "./env";
+import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES, TEST_PRICE } from "./config";
+import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
 import { createPreference, type Fetch } from "./mercadopago";
 import { verifyTurnstile } from "./turnstile";
 
@@ -147,6 +147,12 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
       from reservar_cupo(${id}, ${EARLY_BIRD_SLOTS}, ${RESERVATION_MINUTES}, ${program.earlyBird.price},
         ${program.regular.price}, ${CURRENCY})`;
     if (!slot) return json({ ok: false, reason: "contact" }, 409);
+    // Prueba con pago real: importe reducido y sin ocupar un cupo early bird.
+    if (isTestEmail(env, data.correo)) {
+      slot.o_precio_tipo = "regular";
+      slot.o_monto = TEST_PRICE;
+      await sql`update inscripciones set precio_tipo = 'regular', monto = ${TEST_PRICE} where id = ${id}`;
+    }
 
     const preference = await createPreference(
       env.MP_ACCESS_TOKEN!,

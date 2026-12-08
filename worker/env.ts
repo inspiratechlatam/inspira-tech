@@ -15,7 +15,12 @@ export type Env = {
   TURNSTILE_SECRET_KEY?: string;
   /** Resend. El correo de bienvenida se activa solo si está. */
   RESEND_API_KEY?: string;
+  /** Solo para probar el cobro: a este correo se le cobra TEST_PRICE. Borrar después de la prueba. */
+  TEST_EMAIL?: string;
 };
+
+export const isTestEmail = (env: Partial<Env>, correo: string) =>
+  Boolean(env.TEST_EMAIL) && env.TEST_EMAIL!.trim().toLowerCase() === correo.trim().toLowerCase();
 
 export const emailEnabled = (env: Partial<Env>) => Boolean(env.RESEND_API_KEY);
 
