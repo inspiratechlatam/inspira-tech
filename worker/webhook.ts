@@ -44,7 +44,8 @@ export const applyPayment = async (sql: Sql, payment: Payment, env: Partial<Env>
     await sql`
       update inscripciones set estado = 'pagado', precio_tipo = ${tier}, monto = ${amount}, moneda = ${payment.currency_id},
         mp_payment_id = ${paymentId}, pagado_en = ${payment.date_approved ?? new Date().toISOString()},
-        reserva_vence_en = null, actualizado_en = now()
+        reserva_vence_en = null, actualizado_en = now(),
+        observacion = case when observacion like 'Último intento%' then null else observacion end
       where id = ${id} and estado <> 'pagado'`;
     return { id, result: "pagado" };
   }
@@ -55,6 +56,12 @@ export const applyPayment = async (sql: Sql, payment: Payment, env: Partial<Env>
   }
 
   // Un intento rechazado deja la inscripción pendiente para que pueda volver a intentar.
+  // Se anota el motivo que informa Mercado Pago, para poder ayudar a la persona.
+  if (payment.status === "rejected" && row.estado === "pendiente") {
+    const reason = `Último intento rechazado: ${payment.status_detail ?? "sin detalle"} (${payment.payment_method_id ?? "?"})`;
+    await sql`update inscripciones set observacion = ${reason}, actualizado_en = now() where id = ${id}`;
+    return { id, result: "rechazado" };
+  }
   return { id, result: "sin_cambios" };
 };
 

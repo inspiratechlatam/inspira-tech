@@ -41,6 +41,8 @@ const schema = z.object({
   /** Campo trampa: las personas no lo ven; si llega lleno, es un bot. */
   website: z.string().max(200).optional(),
   turnstileToken: z.string().max(2048).optional(),
+  /** Solo para el antifraude de Mercado Pago: no se guarda ni se registra. */
+  dni: z.string().regex(/^[0-9]{8}$/).optional(),
 });
 
 type Options = {
@@ -161,6 +163,8 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
         nombre: data.nombre,
         apellidos: data.apellidos,
         correo: data.correo,
+        celular: data.celular,
+        dni: data.dni,
         precioTipo: slot.o_precio_tipo,
         monto: Number(slot.o_monto),
         expiresAt: new Date(now.getTime() + RESERVATION_MINUTES * 60_000),

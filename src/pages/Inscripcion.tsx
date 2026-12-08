@@ -56,6 +56,11 @@ const schema = z.object({
   fuente: z.string().min(1, "Cuéntanos cómo nos conociste"),
   acepto: z.literal(true, { errorMap: () => ({ message: "Debes aceptar para continuar" }) }),
   website: z.string().optional(),
+  dni: z.string().trim().optional(),
+}).superRefine((v, ctx) => {
+  if (v.pais === "Perú" && !/^[0-9]{8}$/.test(v.dni ?? "")) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["dni"], message: "Escribe tu DNI (8 números)" });
+  }
 });
 
 type FormValues = z.infer<typeof schema>;
@@ -121,6 +126,7 @@ const Inscripcion = () => {
       acepto: values.acepto,
       website: values.website ?? "",
       turnstileToken,
+      dni: values.pais === "Perú" ? values.dni : undefined,
     });
 
     if ("reason" in result) {
@@ -280,6 +286,15 @@ const Inscripcion = () => {
                 {errors.fechaNacimiento && <p className="text-sm text-red-600">{errors.fechaNacimiento.message}</p>}
               </div>
             </div>
+
+            {watch("pais") === "Perú" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="dni">DNI</Label>
+                <Input id="dni" inputMode="numeric" maxLength={8} placeholder="12345678" className={fieldClass} {...register("dni")} />
+                <p className="text-xs text-gray-500">Solo se envía a Mercado Pago para validar tu pago; no lo guardamos.</p>
+                {errors.dni && <p className="text-sm text-red-600">{errors.dni.message}</p>}
+              </div>
+            )}
 
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium leading-none">¿Por qué te gustaría formar parte de Inspira Tech?</legend>

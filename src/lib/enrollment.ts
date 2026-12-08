@@ -22,6 +22,8 @@ export type EnrollmentData = {
   website: string;
   /** Token de Cloudflare Turnstile; vacío si la verificación no está activada. */
   turnstileToken: string;
+  /** Solo Perú. Se envía a Mercado Pago y no se guarda. */
+  dni?: string;
 };
 
 const KNOWN_REASONS = ["not_configured", "closed", "captcha", "contact", "payment_error"] as const;

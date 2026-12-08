@@ -18,7 +18,13 @@ export type PreferenceInput = {
   monto: number;
   expiresAt: Date;
   siteOrigin: string;
+  celular: string;
+  dni?: string;
 };
+
+/** Mercado Pago pide el código de país aparte; solo se separa con seguridad en los números de Perú. */
+const payerPhone = (celular: string) =>
+  celular.startsWith("+51") ? { phone: { area_code: "51", number: celular.slice(3) } } : {};
 
 export const externalReference = (id: string) => `insc-${id}`;
 export const inscripcionIdFrom = (reference: unknown) => /^insc-(\d+)$/.exec(String(reference ?? ""))?.[1] ?? null;
@@ -30,13 +36,17 @@ export const createPreference = async (token: string, input: PreferenceInput, fe
       {
         id: input.precioTipo,
         title: `${program.name} · ${program.cohort}`,
+        description: `Programa online en vivo de ${program.sessions} sesiones`,
+        category_id: "learnings",
         quantity: 1,
         currency_id: CURRENCY,
         unit_price: input.monto,
       },
     ],
-    ...(SEND_PAYER_TO_MP ? { payer: { name: input.nombre, surname: input.apellidos, email: input.correo } } : {}),
+    ...(SEND_PAYER_TO_MP ? { payer: { name: input.nombre, surname: input.apellidos, email: input.correo, ...payerPhone(input.celular),
+          ...(input.dni ? { identification: { type: "DNI", number: input.dni } } : {}) } } : {}),
     external_reference: externalReference(input.inscripcionId),
+    statement_descriptor: "INSPIRATECH",
     metadata: { precio_tipo: input.precioTipo, monto: input.monto },
     back_urls: {
       success: `${input.siteOrigin}/gracias?estado=ok`,
@@ -46,7 +56,8 @@ export const createPreference = async (token: string, input: PreferenceInput, fe
     ...(isPublic
       ? { auto_return: "approved", notification_url: `${input.siteOrigin}/api/webhooks/mercadopago?source_news=webhooks` }
       : {}),
-    binary_mode: true, // se aprueba o se rechaza al momento
+    // Sin modo binario: un pago dudoso puede quedar en revisión en vez de rechazarse al instante.
+    binary_mode: false,
     payment_methods: { excluded_payment_types: EXCLUDED_PAYMENT_TYPES.map((id) => ({ id })) },
     expires: true,
     expiration_date_from: peruIso(new Date(Date.now() - 60_000)),
@@ -72,6 +83,8 @@ export type Payment = {
   currency_id: string;
   external_reference?: string;
   date_approved?: string | null;
+  status_detail?: string;
+  payment_method_id?: string;
   metadata?: { precio_tipo?: string; monto?: number };
 };
 
