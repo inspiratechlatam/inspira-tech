@@ -4,8 +4,14 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Menu } from "lucide-react";
 import EnrollButton from "./EnrollButton";
+import LanguageSwitch, { Lang } from "./LanguageSwitch";
 
-const Navbar = () => {
+type NavbarProps = {
+  /** Selector de idioma opcional (solo lo usa la página para empresas). */
+  language?: { lang: Lang; onChange: (lang: Lang) => void };
+};
+
+const Navbar = ({ language }: NavbarProps) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
@@ -89,6 +95,7 @@ const Navbar = () => {
               </Link>
             )
           ))}
+          {language && <LanguageSwitch lang={language.lang} onChange={language.onChange} />}
           <EnrollButton
             location="navbar"
             short
@@ -96,7 +103,8 @@ const Navbar = () => {
           />
         </div>
 
-        <div className="lg:hidden">
+        <div className="flex items-center gap-3 lg:hidden">
+          {language && <LanguageSwitch lang={language.lang} onChange={language.onChange} />}
           <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="text-white p-2">
             <Menu size={24} />
           </button>

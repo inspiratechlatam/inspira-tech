@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { BrainCircuit, Building2, Clapperboard, GraduationCap, Rocket, Target, Users, Workflow } from "lucide-react";
+import { BrainCircuit, Building2, Clapperboard, Rocket, Target, Users, Workflow } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SectionHeading from "@/components/SectionHeading";
+import type { Lang } from "@/components/LanguageSwitch";
 import { CONTACT_EMAIL } from "@/config/program";
 
 /**
  * Página para empresas e instituciones. Está oculta: no aparece en el menú
  * y se pide a los buscadores que no la indexen. Se comparte solo por link.
  */
-
-type Lang = "es" | "en";
 
 const content = {
   es: {
@@ -43,8 +42,8 @@ const content = {
     casesTitle: "Ya confían en nosotros",
     casesSub: "Hemos llevado nuestras capacitaciones a instituciones que apuestan por la formación digital.",
     cases: [
-      { name: "UDEP", detail: "Universidad de Piura" },
-      { name: "UCAL", detail: "Universidad de Ciencias y Artes de América Latina" },
+      { name: "UDEP", detail: "Universidad de Piura", logo: "/images/clientes/udep.webp" },
+      { name: "UCAL", detail: "Universidad de Ciencias y Artes de América Latina", logo: "/images/clientes/ucal.webp" },
     ],
     stepsEyebrow: "Cómo trabajamos",
     stepsTitle: "Tu capacitación en 3 pasos",
@@ -85,8 +84,8 @@ const content = {
     casesTitle: "They already trust us",
     casesSub: "We have brought our training programs to institutions that bet on digital education.",
     cases: [
-      { name: "UDEP", detail: "Universidad de Piura" },
-      { name: "UCAL", detail: "Universidad de Ciencias y Artes de América Latina" },
+      { name: "UDEP", detail: "Universidad de Piura", logo: "/images/clientes/udep.webp" },
+      { name: "UCAL", detail: "Universidad de Ciencias y Artes de América Latina", logo: "/images/clientes/ucal.webp" },
     ],
     stepsEyebrow: "How we work",
     stepsTitle: "Your training in 3 steps",
@@ -132,7 +131,7 @@ const Empresas = () => {
 
   return (
     <div className="min-h-screen">
-      <Navbar />
+      <Navbar language={{ lang, onChange: setLang }} />
 
       <section className="bg-gradient-to-br from-[#040535] to-[#4740ff] px-4 pb-24 pt-32 md:pb-28 md:pt-40">
         <div className="container mx-auto max-w-4xl text-center">
@@ -140,21 +139,6 @@ const Empresas = () => {
             <Building2 className="h-4 w-4 text-inspira-turquoise" aria-hidden="true" />
             {t.badge}
           </span>
-          <div className="mt-4 flex justify-center gap-1" role="group" aria-label="Idioma / Language">
-            {(["es", "en"] as Lang[]).map((l) => (
-              <button
-                key={l}
-                type="button"
-                onClick={() => setLang(l)}
-                aria-pressed={lang === l}
-                className={`rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider transition ${
-                  lang === l ? "bg-white text-inspira-darkBlue" : "text-white/80 ring-1 ring-white/30 hover:bg-white/10"
-                }`}
-              >
-                {l}
-              </button>
-            ))}
-          </div>
           <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
             {t.h1a}{" "}
             <span className="bg-gradient-to-r from-inspira-turquoise to-inspira-green bg-clip-text text-transparent">
@@ -230,13 +214,13 @@ const Empresas = () => {
             subtitle={t.casesSub}
           />
           <div className="grid gap-6 sm:grid-cols-2">
-            {t.cases.map(({ name, detail }) => (
+            {t.cases.map(({ name, detail, logo }) => (
               <div
                 key={name}
                 className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-gray-50 to-white p-7 ring-1 ring-gray-200"
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-inspira-darkBlue text-white">
-                  <GraduationCap className="h-7 w-7" aria-hidden="true" />
+                <span className="flex h-20 w-32 shrink-0 items-center justify-center rounded-2xl bg-white p-2 ring-1 ring-gray-200">
+                  <img src={logo} alt={`Logo de ${name}`} loading="lazy" className="max-h-full max-w-full object-contain" />
                 </span>
                 <div>
                   <p className="font-montserrat text-2xl font-extrabold text-inspira-darkBlue">{name}</p>
