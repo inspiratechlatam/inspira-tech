@@ -141,3 +141,12 @@ export const getEnrollCta = (phase: EnrollmentPhase = getEnrollmentPhase()): Enr
     external: true,
   };
 };
+
+/**
+ * WhatsApp de contacto, con código de país y sin "+" ni espacios (ej. "51999888777").
+ * Mientras esté vacío, el botón flotante no se muestra.
+ */
+export const whatsapp = {
+  number: "",
+  message: "Hola, quiero más información del programa No-code Builders de Inspira Tech.",
+};

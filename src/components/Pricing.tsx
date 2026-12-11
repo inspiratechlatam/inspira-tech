@@ -85,6 +85,9 @@ const Pricing = () => {
           </ul>
 
           <EnrollButton location="precios" className="btn-primary mt-6 block text-center" />
+          <p className="mt-3 text-center text-xs text-gray-500">
+            Paga con Yape, Plin, transferencia interbancaria o PayPal
+          </p>
         </div>
 
         <p className="mt-6 text-center text-sm text-white/80">{deadline}</p>

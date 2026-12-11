@@ -14,8 +14,8 @@ const Privacidad = () => (
     <ul>
       <li>Datos de inscripción: nombre, apellidos, correo, celular (WhatsApp), país, fecha de nacimiento, tus motivos para unirte y cómo nos conociste.</li>
       <li>
-        Datos de pago: el pago lo procesa Mercado Pago. Para prevenir fraudes le enviamos tu nombre, correo, celular y,
-        si eres de Perú, tu DNI. Inspira Tech no guarda tu DNI ni los datos de tu tarjeta.
+        Comprobante de pago: el archivo que subes en el formulario de inscripción para que verifiquemos tu pago.
+        Inspira Tech no guarda los datos de tu tarjeta.
       </li>
       <li>
         Datos de navegación (solo si aceptas las cookies de analítica): páginas vistas y clics, para mejorar la web.
@@ -37,9 +37,9 @@ const Privacidad = () => (
 
     <h2>Con quién los compartimos</h2>
     <p>
-      Usamos proveedores que nos ayudan a operar el programa: Mercado Pago (pagos), Cloudflare (alojamiento y
-      seguridad), Neon (base de datos), Airtable (gestión de inscripciones), Resend (envío de correos) y Mixpanel
-      (analítica, solo si aceptas las cookies). Solo reciben los datos necesarios para su función y pueden procesarlos fuera de tu país.
+      Usamos proveedores que nos ayudan a operar el programa: Cloudflare (alojamiento y seguridad), Neon (base de
+      datos), Airtable (gestión de inscripciones y envío de correos) y Mixpanel (analítica, solo si aceptas las
+      cookies). Solo reciben los datos necesarios para su función y pueden procesarlos fuera de tu país.
     </p>
 
     <h2>Tus derechos</h2>

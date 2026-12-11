@@ -19,7 +19,7 @@ const Footer = () => {
             </p>
             <div className="flex gap-4">
               <a 
-                href="https://www.instagram.com/inspiratech.la/#" 
+                href="https://www.instagram.com/inspiratech.la/" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="text-white hover:text-inspira-turquoise"
