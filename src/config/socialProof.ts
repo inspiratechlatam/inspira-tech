@@ -83,8 +83,8 @@ export const writtenTestimonials: {
     productImageAlt: "Keimi, app web de skincare coreano personalizado",
   },
   {
-    quote:
-      "Este programa me está recordando que no se trata de tener todo listo, sino de aprender haciendo y construir en público junto a una comunidad increíble en toda LATAM.",
+    description:
+      "Docente universitario. Construyó Capacitación VIP, una plataforma de formación en oficios técnicos para Latam, y obtuvo el 2do lugar del Demo Day.",
     author: "Javier Dominguez",
     cohort: "2do lugar del Demo Day · Docente universitario",
     product: "Creó Capacitación VIP",
@@ -93,8 +93,8 @@ export const writtenTestimonials: {
     productImageAlt: "Capacitación VIP, plataforma de formación en oficios técnicos",
   },
   {
-    quote:
-      "Este programa me ha recordado algo muy valioso: no se trata de esperar a que todo esté perfecto, sino de aprender haciendo, iterar con intención y construir en comunidad.",
+    description:
+      "Psicoterapeuta. Construyó AmiKal Date Cuenta, una plataforma de salud mental para mujeres, y obtuvo el 3er lugar del Demo Day.",
     author: "Karla Viera",
     cohort: "3er lugar del Demo Day · Psicoterapeuta",
     product: "Creó AmiKal Date Cuenta",

@@ -4,6 +4,8 @@ import Hero from "@/components/Hero";
 import PorQue from "@/components/PorQue";
 import Program from "@/components/Program";
 import ContentSection from "@/components/ContentSection";
+import WhatsAppButton from "@/components/WhatsAppButton";
+import Audiencias from "@/components/Audiencias";
 import Comunidad from "@/components/Comunidad";
 import Testimonials from "@/components/Testimonials";
 import Team from "@/components/Team";
@@ -17,6 +19,7 @@ const Index = () => {
       <Navbar />
       <Hero />
       <Comunidad />
+      <Audiencias />
       <PorQue />
       <Program />
       <ContentSection />
@@ -25,6 +28,7 @@ const Index = () => {
       <FAQ />
       <Pricing />
       <Footer />
+      <WhatsAppButton />
     </div>
   );
 };
