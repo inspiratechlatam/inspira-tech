@@ -1,7 +1,7 @@
 
 import React from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Target, Globe, Sparkles, Library, PresentationIcon, Award, Zap, MessageCircle } from "lucide-react";
+import { Target, Globe, Sparkles, PresentationIcon, Award, Zap, Bot, Clapperboard } from "lucide-react";
 import { firstClassLabel, program, sessionDates } from "@/config/program";
 import SectionHeading from "./SectionHeading";
 
@@ -11,68 +11,69 @@ const ContentSection = () => {
     {
       id: "week1",
       icon: <Target className="h-6 w-6 text-white" />,
-      title: "Semana 1: Bienvenida y Onboarding + Introducción al ecosistema startups y no-code",
+      title: "Sesión 1: Bienvenida, fundamentos de producto digital y tu negocio con Claude",
       date: dates[0],
-      description: "Explora el impacto del ecosistema de startups y las oportunidades del no-code. Define el propósito estratégico de tu proyecto digital usando metodologías de design thinking.",
-      activity: "Documento estratégico del proyecto: problema, solución, propósito, público objetivo y roadmap."
+      description: "Entiende cómo se crea un producto digital y cómo el no-code y la IA cambian las reglas del juego. Configuras Claude desde cero y lo usas como tu socio de negocio: plan de negocio, skills y configuración básica.",
+      activity: "Plan de negocio de tu proyecto armado con Claude y tu cuenta lista para trabajar con skills."
     },
     {
       id: "week2",
-      icon: <Globe className="h-6 w-6 text-white" />,
-      title: "Sesión 2: Intro a No-code con Lovable ¡Arma tu página web",
+      icon: <Bot className="h-6 w-6 text-white" />,
+      title: "Sesión 2: Claude aplicado: Cowork, Claude Design, extensión de Chrome y MCPs",
       date: dates[1],
-      description: "Construye una landing page profesional sin programar. Aprende a diseñar propuestas de valor atractivas, formularios efectivos y conectar con bases de datos.",
-      activity: "Landing page completa con propuesta de valor, formularios, testimonios y conexión a Supabase."
+      description: "Pasa de chatear con la IA a ponerla a trabajar por ti. Delega tareas con Cowork, diseña con Claude Design, automatiza tu navegador con la extensión de Chrome y conecta Claude a tus herramientas con MCPs.",
+      activity: "Un flujo de trabajo real de tu proyecto resuelto con Claude y tus herramientas conectadas."
     },
     {
       id: "week3",
-      icon: <PresentationIcon className="h-6 w-6 text-white" />,
-      title: "Sesión 3: Arma tu pitch con IA & Sesión de feedback y credibilidad",
+      icon: <Globe className="h-6 w-6 text-white" />,
+      title: "Sesión 3: Intro a no-code con Lovable + Supabase: ¡arma tu landing page!",
       date: dates[2],
-      description: "Domina los 10 elementos clave de un pitch efectivo. Utiliza herramientas de AI como Gamma AI y Gemini para crear presentaciones impactantes y diferenciarte de la competencia.",
-      activity: "Pitch deck profesional con research de ventajas competitivas y propuesta de valor diferencial."
+      description: "Construye una landing page profesional sin programar. Aprende a diseñar propuestas de valor atractivas, formularios efectivos y a conectarlos con una base de datos.",
+      activity: "Landing page publicada con propuesta de valor, formularios y conexión a Supabase."
     },
     {
       id: "week4",
       icon: <Sparkles className="h-6 w-6 text-white" />,
-      title: "Sesión 4: Construye un prototipo app web funcional en Lovable.dev - Parte 2",
+      title: "Sesión 4: Construye un prototipo de app web funcional en Lovable",
       date: dates[3],
-      description: "Construye tu primer MVP usando metodologías ágiles. Aprende a priorizar funcionalidades, crear user journeys y desarrollar productos digitales iterativos.",
-      activity: "Mini PRD, user journey y prototipo funcional de app web con múltiples secciones."
+      description: "Construye tu primer MVP con metodologías ágiles. Aprende a priorizar funcionalidades, crear user journeys y desarrollar productos digitales de forma iterativa.",
+      activity: "Mini PRD, user journey y prototipo funcional de tu app web."
     },
     {
       id: "week5",
-      icon: <MessageCircle className="h-6 w-6 text-white" />,
-      title: "Sesión 5: Feedback Lab – ¡Mejora tu producto con claridad y foco!",
+      icon: <PresentationIcon className="h-6 w-6 text-white" />,
+      title: "Sesión 5: Learning shot, feedback y tu pitch",
       date: dates[4],
-      description: "Espacio estratégico donde refinarás tu proyecto antes de entrar a automatizaciones con n8n. Recibirás feedback claro y estructurado sobre tu landing, pitch o MVP. Trabajarás en grupos pequeños con retroalimentación guiada según el framework Idea → Producto → Impacto usando el método Start → Stop → Continue.",
-      activity: "Presenta tu proyecto en 1-2 minutos, participa en retroalimentación estructurada sobre claridad del problema, propuesta de valor y experiencia de usuario, y completa tu Mini Roadmap de Mejora con prioridades críticas."
+      description: "Presentas tu avance y recibes feedback claro de mentores y compañeros para afinar tu landing, tu MVP y tu propuesta de valor. Además preparas el pitch de tu proyecto.",
+      activity: "Pitch de tu proyecto y mini roadmap de mejoras con prioridades claras."
     },
     {
       id: "week6",
       icon: <Zap className="h-6 w-6 text-white" />,
-      title: "Sesión 6: Intro práctica a N8N - Automatiza como un pro!",
+      title: "Sesión 6: Automatizaciones con n8n: ¡automatiza como un pro!",
       date: dates[5],
-      description: "Descubre el poder de N8N para automatizar procesos. Crea flujos inteligentes que conecten formularios, emails y hojas de cálculo sin escribir código.",
-      activity: "Flujo automatizado: formulario → respuesta personalizada → almacenamiento → email automático."
+      description: "Descubre el poder de n8n para automatizar procesos sin escribir código. Creas flujos que conectan formularios, correos, hojas de cálculo, WhatsApp y APIs.",
+      activity: "Flujo automatizado: formulario → base de datos → correo o WhatsApp automático."
     },
     {
       id: "week7",
-      icon: <Library className="h-6 w-6 text-white" />,
-      title: "Sesión 7: Automatizaciones con impacto N8N + WhatsApp o Telegram + APIs",
+      icon: <Clapperboard className="h-6 w-6 text-white" />,
+      title: "Sesión 7: Edición de videos con Claude",
       date: dates[6],
-      description: "Lleva las automatizaciones al siguiente nivel integrando WhatsApp, APIs y lógica condicional. Automatiza conversaciones y seguimiento de leads de forma profesional.",
-      activity: "Flujo completo: formulario → WhatsApp automático → base de datos → notificación al equipo."
+      description: "Crea contenido en video para mostrar y vender tu proyecto. Usas Claude para editar tus videos: cortes, subtítulos y formatos para redes, sin ser editor profesional.",
+      activity: "Video de tu proyecto editado con Claude, listo para publicar en redes."
     },
     {
       id: "week8",
       icon: <Award className="h-6 w-6 text-white" />,
-      title: "Sesión 8: Inspira Tech Demo Day final: ¡Conectemos e inspiremos!",
+      title: "Sesión 8: Inspira Tech Demo Day: ¡conectemos e inspiremos!",
       date: dates[7],
-      description: "Presenta tu proyecto ante jurados expertos del ecosistema tech. Los 3 mejores proyectos competirán en formato pitch con feedback profesional y oportunidades de networking.",
-      activity: "Presentación final del proyecto y sesión de networking con la comunidad tech."
+      description: "Presenta tu proyecto ante jurados expertos del ecosistema tech. Los mejores proyectos compiten en formato pitch, con feedback profesional y networking.",
+      activity: "Presentación final de tu proyecto y networking con la comunidad tech."
     }
   ];
+
 
   return (
     <section id="contenido" className="py-14 md:py-20 px-4 bg-gray-50">
@@ -84,7 +85,7 @@ const ContentSection = () => {
               Lo que aprenderás en <span className="text-inspira-purple">{program.sessions} semanas</span>
             </>
           }
-          subtitle="Un programa intensivo diseñado para darte las habilidades digitales que necesitas para destacar en el mundo tech."
+          subtitle="De la idea a tu producto: usas IA con Claude, construyes sin programar y automatizas tu trabajo. Cada semana sales con algo hecho."
           className="mb-6"
         />
 

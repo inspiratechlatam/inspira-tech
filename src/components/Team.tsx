@@ -21,7 +21,6 @@ const teamMembers: TeamMember[] = [
     name: "Fátima Armacanqui",
     role: "Marketing Team",
     avatar: "/team/fatima-armacanqui.png",
-    linkedin: "https://www.linkedin.com/in/fatimaarmacanqui/",
   },
 ];
 
