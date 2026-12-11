@@ -38,7 +38,7 @@ const FAQ = () => {
     },
     {
       question: "¿Tiene costo?",
-      answer: `Sí. La inscripción es de S/${program.price.pen} en Perú o US$${program.price.usd} desde otros países, en un solo pago. Incluye las ${program.sessions} sesiones en vivo, el acceso al curso y a la comunidad en Skool, la comunidad exclusiva de WhatsApp, el feedback de mentores, el Demo Day y tu diploma. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia.`,
+      answer: `Sí. La inscripción es de S/${program.price.pen} en Perú o US$${program.price.usd} desde otros países, en un solo pago. Incluye las ${program.sessions} sesiones en vivo, el acceso al contenido del programa, la comunidad exclusiva, el feedback de mentores, el Demo Day y tu diploma. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia.`,
     },
     {
       question: "¿Hasta cuándo puedo inscribirme?",
@@ -51,7 +51,7 @@ const FAQ = () => {
   ];
 
   return (
-    <section id="faq" className="py-14 md:py-20 px-4 bg-gray-50">
+    <section id="faq" className="py-14 md:py-20 px-4 bg-white">
       <div className="container mx-auto max-w-3xl">
         <SectionHeading eyebrow="FAQ" title="Preguntas frecuentes" />
 

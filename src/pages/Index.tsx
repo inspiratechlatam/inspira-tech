@@ -1,10 +1,10 @@
 import React from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Features from "@/components/Features";
+import PorQue from "@/components/PorQue";
 import Program from "@/components/Program";
 import ContentSection from "@/components/ContentSection";
-import WhyJoin from "@/components/WhyJoin";
+import Comunidad from "@/components/Comunidad";
 import Testimonials from "@/components/Testimonials";
 import Team from "@/components/Team";
 import FAQ from "@/components/FAQ";
@@ -16,10 +16,10 @@ const Index = () => {
     <div className="min-h-screen">
       <Navbar />
       <Hero />
-      <Features />
+      <Comunidad />
+      <PorQue />
       <Program />
       <ContentSection />
-      <WhyJoin />
       <Testimonials />
       <Team />
       <FAQ />
