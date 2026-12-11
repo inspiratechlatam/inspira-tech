@@ -31,7 +31,7 @@ const Privacidad = () => (
     <h2>Para qué los usamos</h2>
     <ul>
       <li>Gestionar tu inscripción, confirmar tu pago y comunicarnos contigo sobre el programa.</li>
-      <li>Añadirte a la comunidad de WhatsApp del programa.</li>
+      <li>Añadirte a la comunidad exclusiva del programa.</li>
       <li>Entender cómo se usa la web y mejorarla.</li>
     </ul>
 

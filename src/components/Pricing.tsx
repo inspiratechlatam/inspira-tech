@@ -16,8 +16,8 @@ const includes = [
   `${program.sessions} sesiones prácticas en vivo (2 horas, un sábado por semana)`,
   "Claude a fondo: Cowork, Claude Design, MCPs y edición de videos",
   "Lovable, Supabase y n8n para construir y automatizar sin código",
-  "Acceso al curso y a la comunidad en Skool",
-  "Comunidad exclusiva de WhatsApp y networking",
+  "Acceso al contenido del programa",
+  "Comunidad exclusiva y networking",
   "Proyecto propio con feedback de mentores y Demo Day",
   "Diploma al culminar el programa",
 ];
