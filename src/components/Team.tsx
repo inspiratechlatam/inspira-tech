@@ -37,7 +37,7 @@ const initials = (name: string) =>
     .join("");
 
 const Team = () => (
-  <section id="mentores" className="bg-gray-50 px-4 py-14 md:py-20">
+  <section id="mentores" className="bg-gray-50 px-4 py-10 md:py-14">
     <div className="container mx-auto max-w-6xl">
       <SectionHeading
         eyebrow="Equipo"
