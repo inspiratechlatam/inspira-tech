@@ -17,7 +17,7 @@ const blocks = [
 ];
 
 const Audiencias = () => (
-  <section className="bg-white px-4 py-12 md:py-16">
+  <section className="bg-white px-4 py-8 md:py-10">
     <div className="container mx-auto grid max-w-5xl gap-6 md:grid-cols-2">
       {blocks.map(({ icon: Icon, tag, title, text }) => (
         <div key={tag} className="rounded-3xl bg-gray-50 p-6 ring-1 ring-gray-200 md:p-8">

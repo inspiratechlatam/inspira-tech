@@ -41,7 +41,7 @@ const Pricing = () => {
         : `Inscripciones abiertas hasta el ${paymentsCloseLabel().toLowerCase()}.`;
 
   return (
-    <section id="precios" className="bg-gradient-to-br from-inspira-darkBlue to-[#0f3994] px-4 py-14 md:py-20">
+    <section id="precios" className="bg-gradient-to-br from-inspira-darkBlue to-[#0f3994] px-4 py-10 md:py-14">
       <div className="container mx-auto max-w-4xl">
         <SectionHeading
           tone="light"

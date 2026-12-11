@@ -20,7 +20,7 @@ const reasons = [
 ];
 
 const PorQue = () => (
-  <section id="porque-unirse" className="bg-gray-50 px-4 py-16 md:py-24">
+  <section id="porque-unirse" className="bg-gray-50 px-4 py-10 md:py-14">
     <div className="container mx-auto max-w-6xl">
       <p className="text-xs font-semibold uppercase tracking-[0.3em] text-inspira-purple">Lo que consigues</p>
       <h2 className="mt-4 text-4xl font-extrabold leading-tight text-inspira-darkBlue md:text-6xl">

@@ -4,7 +4,7 @@ import SectionHeading from "./SectionHeading";
 import { writtenTestimonials } from "@/config/socialProof";
 
 const Testimonials = () => (
-  <section id="testimonios" className="bg-white py-12 md:py-16">
+  <section id="testimonios" className="bg-white py-8 md:py-10">
     <div className="container mx-auto max-w-4xl px-4">
       <SectionHeading
         eyebrow="Testimonios"

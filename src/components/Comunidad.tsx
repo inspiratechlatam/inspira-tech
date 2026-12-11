@@ -4,7 +4,7 @@ import { communityPhotos } from "@/config/socialProof";
 
 /** Galería de fotos de la comunidad: se desliza sola y en bucle. */
 const Comunidad = () => (
-  <section id="comunidad" className="bg-white py-12 md:py-16">
+  <section id="comunidad" className="bg-white py-8 md:py-10">
     <div className="container mx-auto max-w-4xl px-4 text-center">
       <p className="text-xs font-semibold uppercase tracking-[0.3em] text-inspira-purple">Comunidad viva</p>
       <h2 className="mt-3 text-2xl font-extrabold leading-tight text-inspira-darkBlue md:text-4xl">
