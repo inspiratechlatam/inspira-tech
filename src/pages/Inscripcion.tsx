@@ -371,9 +371,7 @@ const Inscripcion = () => {
               {status === "sending" ? "Enviando..." : "Continuar al pago"}
             </button>
             <p className="text-center text-xs text-gray-500">
-              {current.tier === "early_bird"
-                ? `Early bird S/${current.price} con cupos limitados; luego S/${program.regular.price}.`
-                : `Precio: S/${current.price}.`}{" "}
+              {`Precio: S/${current.price}.`}{" "}
               El pago se hace en soles con Mercado Pago.
             </p>
             {/* Campo trampa contra bots: oculto para las personas. */}

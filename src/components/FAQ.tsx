@@ -30,7 +30,7 @@ const FAQ = () => {
     },
     {
       question: "¿Tiene costo?",
-      answer: `Sí. La inscripción early bird es de S/${program.earlyBird.price} (aprox. $${program.earlyBird.approxUsd} USD) con cupos limitados; después, S/${program.regular.price}. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia de aprendizaje.`,
+      answer: `Sí. La inscripción es de S/${program.price.pen} en Perú o US$${program.price.usd} desde otros países, en un solo pago. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia de aprendizaje.`,
     },
     {
       question: "¿Hasta cuándo puedo inscribirme?",
