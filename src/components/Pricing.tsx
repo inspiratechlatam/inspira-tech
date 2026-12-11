@@ -14,9 +14,11 @@ import {
 
 const includes = [
   `${program.sessions} sesiones prácticas en vivo (2 horas, un sábado por semana)`,
-  "Proyecto personal con feedback de mentores",
-  "Acceso a la comunidad y networking",
-  "Mentorías y acompañamiento",
+  "Claude a fondo: Cowork, Claude Design, MCPs y edición de videos",
+  "Lovable, Supabase y n8n para construir y automatizar sin código",
+  "Acceso al curso y a la comunidad en Skool",
+  "Comunidad exclusiva de WhatsApp y networking",
+  "Proyecto propio con feedback de mentores y Demo Day",
   "Diploma al culminar el programa",
 ];
 
@@ -68,6 +70,9 @@ const Pricing = () => {
               S/{current.price}
             </p>
             <p className="mt-1 text-sm text-gray-500">US${current.usd} si pagas desde fuera de Perú · pago único</p>
+            <p className="mt-2 text-sm font-semibold text-inspira-purple">
+              Menos de S/{Math.ceil(current.price / program.sessions)} por sesión en vivo
+            </p>
           </div>
 
           <ul className="mt-6 space-y-2.5">

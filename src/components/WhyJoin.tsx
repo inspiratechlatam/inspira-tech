@@ -6,7 +6,7 @@ const reasons = [
   { text: "Construyes algo real desde el primer día", icon: Code },
   { text: "Aprendes con expertos activos en startups", icon: GraduationCap },
   { text: "Conectas con personas que comparten tu camino", icon: Users },
-  { text: "Accedes a recursos exclusivos del mundo tech LATAM", icon: BookOpen },
+  { text: "Dominas Claude, la IA que ya usan los mejores equipos", icon: BookOpen },
   { text: "Participas en meetups y dinámicas comunitarias", icon: Users2 },
   { text: "Recibes un diploma al culminar el programa", icon: Award },
 ];

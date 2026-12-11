@@ -20,6 +20,11 @@ const Terminos = () => (
       <li>El programa es para personas mayores de edad ({program.minAge} años o más).</li>
       <li>Incluye acceso a la comunidad, acompañamiento de mentores y proyecto personal con feedback.</li>
       <li>
+        La inscripción cubre solo el programa. No incluye licencias, suscripciones ni planes de pago de herramientas
+        de terceros (por ejemplo, Claude, Lovable, Supabase o n8n). Si decides activar alguno, su costo corre por tu
+        cuenta y se rige por los términos de cada proveedor.
+      </li>
+      <li>
         Si culminas el programa de forma exitosa, recibirás un diploma. Los datos que registres (nombre y apellidos)
         serán los que aparezcan en el certificado.
       </li>

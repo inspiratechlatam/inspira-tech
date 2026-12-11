@@ -9,6 +9,7 @@ import Inscripcion from "./pages/Inscripcion";
 import Gracias from "./pages/Gracias";
 import Privacidad from "./pages/Privacidad";
 import Terminos from "./pages/Terminos";
+import Empresas from "./pages/Empresas";
 import AnalyticsEvents from "./components/AnalyticsEvents";
 import ConsentBanner from "./components/ConsentBanner";
 import ScrollToTop from "./components/ScrollToTop";
@@ -29,6 +30,7 @@ const App = () => (
           <Route path="/gracias" element={<Gracias />} />
           <Route path="/privacidad" element={<Privacidad />} />
           <Route path="/terminos" element={<Terminos />} />
+          <Route path="/empresas" element={<Empresas />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

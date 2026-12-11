@@ -32,10 +32,10 @@ export const program = {
   // Reembolsos: solo casos extremos y justificados (ver /terminos). Ajusta estos plazos si cambian.
   refund: { requestDaysAfterPayment: 7, reviewBusinessDays: 10 },
   // Primera clase (sábado). Formato AAAA-MM-DD, hora de Perú.
-  firstClassDate: "2027-01-16",
+  firstClassDate: "2027-01-23",
   // Pagos: abren y cierran en hora de Perú (GMT-5).
   paymentsOpenAt: "2026-11-23T00:00:00-05:00",
-  paymentsCloseAt: "2027-01-12T23:59:59-05:00",
+  paymentsCloseAt: "2027-01-16T23:59:59-05:00",
   // Precio único (sin early bird): S/ en Perú, US$ en otros países.
   price: { pen: 315, usd: 90 },
   // El cobro automático (Mercado Pago, en pausa) aún lee estos dos: se dejan iguales al precio único.

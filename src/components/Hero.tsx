@@ -26,7 +26,7 @@ const Hero = () => {
     { icon: CalendarDays, value: `${program.sessions} semanas`, label: "1 sesión en vivo por semana" },
     { icon: Rocket, value: "80% práctico", label: "Sales con tu propio proyecto" },
     { icon: MonitorPlay, value: "100% online", label: "Desde cualquier país de LATAM" },
-    { icon: Award, value: "Diploma", label: "Al culminar el programa" },
+    { icon: Award, value: "Diploma", label: "Y un proyecto real en tu portafolio" },
   ];
 
   return (
@@ -51,8 +51,9 @@ const Hero = () => {
           </h1>
 
           <p className="animate-fade-in animate-delay-100 mx-auto mt-6 max-w-2xl text-lg text-white/90 md:text-xl">
-            Impulsa tu crecimiento profesional con habilidades digitales, herramientas no-code y automatizaciones, en un
-            programa 80% práctico liderado por expertos del ecosistema tech de LATAM.
+            En {program.sessions} semanas aprendes a usar IA con Claude, herramientas no-code y automatizaciones para
+            ser más productivo en tu trabajo, y armas un portafolio con proyectos reales que puedes mostrar. Sin saber
+            programar, 80% práctico y con mentores del ecosistema tech de LATAM.
           </p>
 
           <div className="animate-fade-in animate-delay-200 mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
