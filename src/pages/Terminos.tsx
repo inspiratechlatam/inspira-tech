@@ -28,10 +28,12 @@ const Terminos = () => (
     <h2>Inscripción y pago</h2>
     <ul>
       <li>
-        El precio early bird es de S/{program.earlyBird.price}, con cupos limitados; después el precio es de S/
-        {program.regular.price}.
+        El precio es de S/{program.price.pen} en Perú o US${program.price.usd} desde otros países, en un solo pago.
       </li>
-      <li>El pago se realiza a través de Mercado Pago. Tu inscripción queda confirmada cuando el pago es aprobado.</li>
+      <li>
+        Los medios de pago se indican en el formulario de inscripción. Tu inscripción queda confirmada cuando
+        verificamos tu comprobante de pago.
+      </li>
       <li>Es tu responsabilidad escribir correctamente tu correo y celular para recibir la información del programa.</li>
     </ul>
 

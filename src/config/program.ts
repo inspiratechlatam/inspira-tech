@@ -4,9 +4,9 @@
  * vive aquí. Los componentes solo leen este archivo.
  */
 
-// Formulario actual de Airtable (se usa hasta que el pago esté conectado).
+// Formulario de Airtable con comprobante de pago (Cohorte 6). El pago se verifica a mano.
 export const LEGACY_FORM_URL =
-  "https://airtable.com/appOeyR0YYocmg8ns/shrKBBfrPvCqiGkay";
+  "https://airtable.com/appIstsPUGT3hQ9if/pagQkRRhjbR53LTJF/form";
 
 export const CONTACT_EMAIL = "carmen@inspiratech.lat";
 
@@ -36,9 +36,11 @@ export const program = {
   // Pagos: abren y cierran en hora de Perú (GMT-5).
   paymentsOpenAt: "2026-11-23T00:00:00-05:00",
   paymentsCloseAt: "2027-01-12T23:59:59-05:00",
-  // Precios en soles. En la web solo se dice "early bird" y "cupos limitados" (sin números de cupos).
-  earlyBird: { price: 170, approxUsd: 50 },
-  regular: { price: 200 },
+  // Precio único (sin early bird): S/ en Perú, US$ en otros países.
+  price: { pen: 315, usd: 90 },
+  // El cobro automático (Mercado Pago, en pausa) aún lee estos dos: se dejan iguales al precio único.
+  earlyBird: { price: 315 },
+  regular: { price: 315 },
   // TODO: confirmar el nombre/mes de la siguiente cohorte.
   nextCohortLabel: "abril (por confirmar)",
 } as const;

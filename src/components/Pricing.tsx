@@ -23,7 +23,6 @@ const includes = [
 const Pricing = () => {
   const phase = getEnrollmentPhase();
   const current = useCurrentPrice();
-  const isEarly = current.tier === "early_bird";
 
   const countdown =
     phase === "pre"
@@ -61,21 +60,14 @@ const Pricing = () => {
 
         <div className="relative mx-auto max-w-md rounded-3xl bg-white p-6 shadow-2xl ring-2 ring-inspira-turquoise md:p-8">
           <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-inspira-turquoise px-4 py-1 text-xs font-bold uppercase tracking-wider text-inspira-darkBlue">
-            {isEarly ? "Early bird" : "Precio regular"}
+            Inscripción
           </span>
 
           <div className="mt-1 text-center">
             <p className="font-montserrat text-5xl font-extrabold text-inspira-darkBlue">
               S/{current.price}
             </p>
-            <p className="mt-1 text-sm text-gray-500">
-              {isEarly ? `aprox. $${program.earlyBird.approxUsd} USD · ` : ""}pago único
-            </p>
-            {isEarly && (
-              <p className="mt-3 inline-block rounded-full bg-inspira-orange/15 px-3 py-1 text-xs font-semibold text-[#b45a14]">
-                Luego el precio sube a S/{program.regular.price}
-              </p>
-            )}
+            <p className="mt-1 text-sm text-gray-500">US${current.usd} si pagas desde fuera de Perú · pago único</p>
           </div>
 
           <ul className="mt-6 space-y-2.5">

@@ -13,7 +13,7 @@ import {
 const Hero = () => {
   const phase = getEnrollmentPhase();
   const current = useCurrentPrice();
-  const priceLabel = `${current.tier === "early_bird" ? "Early bird" : "Precio"} S/${current.price}`;
+  const priceLabel = `S/${current.price} o US$${current.usd}`;
 
   const priceNote =
     phase === "pre"
