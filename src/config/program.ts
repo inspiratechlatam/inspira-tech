@@ -15,7 +15,7 @@ export const CONTACT_EMAIL = "carmen@inspiratech.lat";
  * probados, cambia esto a `true`. Todos los botones de la landing pasarán a
  * /inscripcion sin tocar nada más.
  */
-export const USE_NEW_ENROLLMENT_FORM = false;
+export const USE_NEW_ENROLLMENT_FORM = true;
 
 /**
  * Clave PÚBLICA de Cloudflare Turnstile (anti-spam). Vacía = sin verificación.
