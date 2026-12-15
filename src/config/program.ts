@@ -15,7 +15,7 @@ export const CONTACT_EMAIL = "carmen@inspiratech.lat";
  * probados, cambia esto a `true`. Todos los botones de la landing pasarán a
  * /inscripcion sin tocar nada más.
  */
-export const USE_NEW_ENROLLMENT_FORM = true;
+export const USE_NEW_ENROLLMENT_FORM = false;
 
 /**
  * Clave PÚBLICA de Cloudflare Turnstile (anti-spam). Vacía = sin verificación.
@@ -37,10 +37,10 @@ export const program = {
   paymentsOpenAt: "2026-11-23T00:00:00-05:00",
   paymentsCloseAt: "2027-01-16T23:59:59-05:00",
   // Precio único (sin early bird): S/ en Perú, US$ en otros países.
-  price: { pen: 30, usd: 90 },
+  price: { pen: 315, usd: 90 },
   // El cobro automático (Mercado Pago, en pausa) aún lee estos dos: se dejan iguales al precio único.
-  earlyBird: { price: 30 },
-  regular: { price: 30 },
+  earlyBird: { price: 315 },
+  regular: { price: 315 },
   // TODO: confirmar el nombre/mes de la siguiente cohorte.
   nextCohortLabel: "abril (por confirmar)",
 } as const;
