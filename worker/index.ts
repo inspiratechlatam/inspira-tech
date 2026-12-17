@@ -6,6 +6,7 @@ import { syncOutstanding } from "./airtable";
 import { sendOutstandingWelcomes } from "./email";
 import { airtableEnabled, emailEnabled, json, type Env, type Sql } from "./env";
 import { handleEnrollment } from "./inscripciones";
+import { handleLead } from "./leads";
 import { handlePrice } from "./price";
 import { handleWebhook } from "./webhook";
 
@@ -30,6 +31,7 @@ export default {
 
     const defer = (task: Promise<unknown>) => ctx.waitUntil(task);
     if (pathname === "/api/inscripciones") return handleEnrollment(request, connect(env), { env, defer });
+    if (pathname === "/api/recursos") return handleLead(request, connect(env), { env });
     if (pathname === "/api/webhooks/mercadopago") return handleWebhook(request, env, connect(env), defer);
     if (pathname === "/api/precio" && request.method === "GET") return handlePrice(env, connect(env));
     return json({ ok: false, reason: "not_found" }, 404);

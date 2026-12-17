@@ -12,6 +12,7 @@ const Privacidad = () => (
 
     <h2>Qué datos recogemos</h2>
     <ul>
+      <li>Recursos gratuitos: nombre y correo, que nos dejas en la página de recursos para enviarte el material y novedades de nuestros programas.</li>
       <li>Datos de inscripción: nombre, apellidos, correo, celular (WhatsApp), país, fecha de nacimiento, tus motivos para unirte y cómo nos conociste.</li>
       <li>
         Comprobante de pago: el archivo que subes en el formulario de inscripción para que verifiquemos tu pago.

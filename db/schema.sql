@@ -83,3 +83,16 @@ begin
   return query select v_tipo, v_monto, v_vence;
 end;
 $$;
+
+-- Personas que dejan su correo para recibir un recurso gratuito (página /recursos).
+create table if not exists leads_recursos (
+  id          bigint generated always as identity primary key,
+  correo      text        not null,
+  nombre      text        not null,
+  celular     text        not null,
+  recurso     text        not null,
+  utm         jsonb       not null default '{}'::jsonb,
+  acepto_en   timestamptz not null,
+  creado_en   timestamptz not null default now(),
+  unique (recurso, correo)
+);
