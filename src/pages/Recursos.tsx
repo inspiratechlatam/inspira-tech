@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowRight, CalendarDays, Camera, Check, Copy, ExternalLink, Lightbulb, Lock, PenLine, Rocket, Sparkles, Video } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -508,12 +508,11 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   );
 };
 
-const RecursoTile = ({ recurso, active, onSelect }: { recurso: Recurso; active: boolean; onSelect: () => void }) => (
-  <button
-    type="button"
-    onClick={onSelect}
-    aria-pressed={active}
-    className={`group flex h-full flex-col rounded-3xl bg-white p-6 text-left shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-md md:p-7 ${active ? "ring-2 ring-inspira-purple" : "ring-gray-200"}`}
+const RecursoTile = ({ recurso }: { recurso: Recurso }) => (
+  <Link
+    to={`/recursos/${recurso.id}`}
+    onClick={() => track("Resource Opened", { resource: recurso.id })}
+    className="group flex h-full flex-col rounded-3xl bg-white p-6 text-left shadow-sm ring-1 ring-gray-200 transition hover:-translate-y-0.5 hover:shadow-md md:p-7"
   >
     <div className="flex items-start justify-between gap-3">
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-inspira-purple/10 text-3xl">{recurso.emoji}</span>
@@ -527,22 +526,51 @@ const RecursoTile = ({ recurso, active, onSelect }: { recurso: Recurso; active: 
         Ver el recurso completo <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
       </span>
     </div>
-  </button>
+  </Link>
 );
 
-const Recursos = () => {
-  const [selected, setSelected] = useState<string | null>(null);
-  const detailRef = useRef<HTMLDivElement>(null);
+export const RecursoDetalle = () => {
+  const { id } = useParams();
+  const recurso = recursos.find((r) => r.id === id);
 
+  useEffect(() => {
+    document.title = recurso ? `${recurso.title} - Inspira Tech` : "Recurso no encontrado - Inspira Tech";
+    window.scrollTo(0, 0);
+  }, [recurso]);
+
+  return (
+    <div className="min-h-screen">
+      <Navbar />
+      <section className="bg-gradient-to-br from-[#040535] to-[#4740ff] px-4 pb-10 pt-28 md:pb-12 md:pt-36">
+        <div className="container mx-auto max-w-3xl text-center">
+          <Link to="/recursos" className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-inspira-turquoise ring-1 ring-white/20 hover:bg-white/20">
+            ← Todos los recursos
+          </Link>
+          <h1 className="mt-5 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
+            {recurso ? `${recurso.emoji} ${recurso.tag}` : "Recurso no encontrado"}
+          </h1>
+        </div>
+      </section>
+      <section className="bg-gray-50 px-4 py-10 md:py-14">
+        <div className="mx-auto max-w-4xl">
+          {recurso ? (
+            <ResourceCard recurso={recurso} />
+          ) : (
+            <p className="text-center text-gray-600">
+              Este recurso no existe. <Link to="/recursos" className="font-semibold text-inspira-purple underline">Ver todos los recursos</Link>
+            </p>
+          )}
+        </div>
+      </section>
+      <Footer />
+    </div>
+  );
+};
+
+const Recursos = () => {
   useEffect(() => {
     document.title = "Recursos gratis - Inspira Tech";
   }, []);
-
-  const onSelect = (id: string) => {
-    if (id !== selected) track("Resource Opened", { resource: id });
-    setSelected(id);
-    setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-  };
 
   return (
     <div className="min-h-screen">
@@ -561,15 +589,9 @@ const Recursos = () => {
 
       <section className="bg-gray-50 px-4 py-10 md:py-14">
         <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
-          {recursos.map((r) =>
-            r.id === selected ? (
-              <div key={r.id} ref={detailRef} className="scroll-mt-20 md:col-span-2">
-                <ResourceCard recurso={r} />
-              </div>
-            ) : (
-              <RecursoTile key={r.id} recurso={r} active={false} onSelect={() => onSelect(r.id)} />
-            ),
-          )}
+          {recursos.map((r) => (
+            <RecursoTile key={r.id} recurso={r} />
+          ))}
         </div>
       </section>
 
