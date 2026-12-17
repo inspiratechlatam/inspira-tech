@@ -59,6 +59,10 @@ const Navbar = ({ language }: NavbarProps) => {
     href: isHomePage ? "#comunidad" : "/#comunidad",
     isLocal: isHomePage
   }, {
+    name: "Recursos",
+    href: "/recursos",
+    isLocal: false
+  }, {
     name: "FAQ",
     href: isHomePage ? "#faq" : "/#faq",
     isLocal: isHomePage
