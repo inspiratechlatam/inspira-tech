@@ -2,10 +2,10 @@
  * Recurso 1: "5 proyectos que puedes construir con Claude para tu portafolio tech".
  * La fecha de inicio y las semanas salen de src/config/program.ts.
  */
-import { firstClassLabel, program } from "./program";
+import { LEGACY_FORM_URL, firstClassLabel, program } from "./program";
 import type { Block, Recurso } from "./recursos";
 
-const RESERVAR = { label: "Reservar mi cupo", href: "/inscripcion" };
+const RESERVAR = { label: "Reservar mi cupo", href: LEGACY_FORM_URL };
 const promo = (title: string, text: string, full = false): Block => ({ t: "promo", title, text, cta: RESERVAR, full });
 const turno = (text: string): Block => ({ t: "callout", tone: "turno", text });
 const evidencia = (text: string): Block => ({ t: "callout", tone: "evidence", text });
