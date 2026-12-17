@@ -3,6 +3,7 @@
  * nombre, correo y celular, y al enviarlos el contenido se muestra en la misma página.
  */
 import { portafolioProyectos } from "./recursoPortafolio";
+import { appsQuePagas } from "./recursoApps";
 
 /** Bloques de contenido. En los textos, **así** se muestra en negrita. */
 export type Block =
@@ -20,11 +21,17 @@ export type Block =
   | { t: "promo"; title: string; text: string; cta: { label: string; href: string }; full?: boolean }
   | { t: "list"; items: string[]; ordered?: boolean; cards?: boolean }
   | { t: "prompt"; title: string; text: string }
-  | { t: "specs"; rows: [string, string][] };
+  | { t: "specs"; rows: [string, string][] }
+  /** Botón-enlace externo (ej. el repo de GitHub). */
+  | { t: "link"; label: string; href: string };
 
 export type Recurso = {
   /** Sin espacios ni mayúsculas. Se guarda con cada persona para saber qué recurso pidió. */
   id: string;
+  /** Emoji del ícono de la tarjeta. */
+  emoji: string;
+  /** Etiqueta de categoría de la tarjeta, ej. "Portafolio". */
+  tag: string;
   title: string;
   subtitle: string;
   description: string;
@@ -35,7 +42,7 @@ export type Recurso = {
   content: Block[];
 };
 
-export const recursos: Recurso[] = [portafolioProyectos];
+export const recursos: Recurso[] = [portafolioProyectos, appsQuePagas];
 
 /** Códigos de país para el celular. */
 export const DIAL_CODES = [
