@@ -901,15 +901,18 @@ Al final, hazme 5 preguntas de entrevista sobre mi proyecto y corrígeme mis res
 
 export const portafolioProyectos: Recurso = {
   id: "5-proyectos-portafolio",
+  emoji: "🧩",
+  tag: "Portafolio",
   title: "5 proyectos que puedes construir con Claude para tu portafolio tech",
   subtitle: "No importa si recién estás iniciando. Prompts paso a paso para construirlos con IA.",
   description:
     "Cinco proyectos con pantallas, datos, parte con IA y 4 prompts listos por proyecto (uno por paso), más qué hacer después para lanzarlos y mostrarlos en tu portafolio.",
   includes: [
-    "5 proyectos con pantallas, datos y la parte con IA",
-    "Un mapa de conexiones y un prompt maestro por proyecto",
-    "4 prompts listos por proyecto, uno por cada paso",
-    "Cómo lanzarlo, probarlo con usuarios y llevarlo a tu portafolio",
+    "🧩 5 proyectos",
+    "🗺️ Mapa de conexiones",
+    "🧠 Prompt maestro",
+    "🪜 4 prompts por proyecto",
+    "🚀 Cómo lanzarlo",
   ],
   format: "Guía · 5 proyectos · 33 prompts",
   content,

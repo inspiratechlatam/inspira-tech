@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, ArrowRight, CalendarDays, Camera, Check, Copy, Lightbulb, Lock, PenLine, Rocket, Sparkles, Video } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarDays, Camera, Check, Copy, ExternalLink, Lightbulb, Lock, PenLine, Rocket, Sparkles, Video } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Turnstile from "@/components/Turnstile";
@@ -287,6 +287,12 @@ const Blocks = ({ blocks, resource }: { blocks: Block[]; resource: string }) => 
               <p className="mt-4 rounded-2xl bg-white/10 px-4 py-3 text-sm text-white/90"><strong className="text-inspira-turquoise">Qué resuelve:</strong> {b.solves}</p>
             </div>
           );
+        case "link":
+          return (
+            <a key={i} href={b.href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-inspira-darkBlue/5 px-4 py-2 text-sm font-semibold text-inspira-blue ring-1 ring-inspira-blue/20 transition hover:bg-inspira-blue/10">
+              <ExternalLink className="h-4 w-4" /> {b.label}
+            </a>
+          );
         case "p":
           return <p key={i} className="leading-relaxed text-gray-700"><Rich text={b.text} /></p>;
         case "callout":
@@ -392,7 +398,7 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   const [acepto, setAcepto] = useState(false);
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>("idle");
-  const [open, setOpen] = useState(false);
+  const [open] = useState(true);
   const [token, setToken] = useState("");
   const [attempt, setAttempt] = useState(0);
   const onToken = useCallback((t: string) => setToken(t), []);
@@ -407,11 +413,6 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   }, [recurso.id]);
 
   const unlocked = status === "done";
-
-  const onOpen = () => {
-    setOpen(true);
-    track("Resource Opened", { resource: recurso.id });
-  };
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -446,24 +447,6 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
       <h2 className="mt-3 text-2xl font-bold text-inspira-darkBlue md:text-3xl">{recurso.title}</h2>
       <p className="mt-1 font-medium text-inspira-purple">{recurso.subtitle}</p>
       <p className="mt-3 text-gray-600">{recurso.description}</p>
-      <ul className="mt-4 grid gap-2 sm:grid-cols-2">
-        {recurso.includes.map((item) => (
-          <li key={item} className="flex gap-2 text-sm text-gray-700">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-inspira-teal" />
-            {item}
-          </li>
-        ))}
-      </ul>
-
-      {!unlocked && !open && (
-        <button
-          type="button"
-          onClick={onOpen}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-inspira-turquoise px-8 py-3 font-semibold text-inspira-darkBlue hover:brightness-95"
-        >
-          <Lock className="h-4 w-4" /> Ver recurso gratis
-        </button>
-      )}
 
       {!unlocked && open && (
         <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4 rounded-2xl bg-gray-50 p-5 ring-1 ring-gray-200">
@@ -525,10 +508,41 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   );
 };
 
+const RecursoTile = ({ recurso, active, onSelect }: { recurso: Recurso; active: boolean; onSelect: () => void }) => (
+  <button
+    type="button"
+    onClick={onSelect}
+    aria-pressed={active}
+    className={`group flex h-full flex-col rounded-3xl bg-white p-6 text-left shadow-sm ring-1 transition hover:-translate-y-0.5 hover:shadow-md md:p-7 ${active ? "ring-2 ring-inspira-purple" : "ring-gray-200"}`}
+  >
+    <div className="flex items-start justify-between gap-3">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-inspira-purple/10 text-3xl">{recurso.emoji}</span>
+      <span className="rounded-full bg-inspira-purple/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-inspira-purple">🎁 {recurso.tag}</span>
+    </div>
+    <h2 className="mt-5 text-2xl font-bold text-inspira-darkBlue">{recurso.title}</h2>
+    <p className="mt-1 text-sm font-medium text-inspira-purple">{recurso.subtitle}</p>
+    <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-gray-600">{recurso.description}</p>
+    <div className="mt-auto pt-6">
+      <span className="inline-flex items-center gap-2 rounded-full bg-inspira-turquoise px-6 py-3 font-semibold text-inspira-darkBlue transition group-hover:brightness-95">
+        Ver el recurso completo <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" />
+      </span>
+    </div>
+  </button>
+);
+
 const Recursos = () => {
+  const [selected, setSelected] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     document.title = "Recursos gratis - Inspira Tech";
   }, []);
+
+  const onSelect = (id: string) => {
+    if (id !== selected) track("Resource Opened", { resource: id });
+    setSelected(id);
+    setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
 
   return (
     <div className="min-h-screen">
@@ -543,16 +557,22 @@ const Recursos = () => {
             Empieza a usar la IA hoy, sin costo
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-white/90">
-            Déjanos tus datos y accede al recurso al instante.
+            Elige un recurso, déjanos tus datos y accede al instante.
           </p>
         </div>
       </section>
 
       <section className="bg-gray-50 px-4 py-10 md:py-14">
-        <div className="mx-auto max-w-3xl space-y-8">
-          {recursos.map((r) => (
-            <ResourceCard key={r.id} recurso={r} />
-          ))}
+        <div className="mx-auto grid max-w-5xl gap-5 md:grid-cols-2">
+          {recursos.map((r) =>
+            r.id === selected ? (
+              <div key={r.id} ref={detailRef} className="scroll-mt-20 md:col-span-2">
+                <ResourceCard recurso={r} />
+              </div>
+            ) : (
+              <RecursoTile key={r.id} recurso={r} active={false} onSelect={() => onSelect(r.id)} />
+            ),
+          )}
         </div>
       </section>
 
