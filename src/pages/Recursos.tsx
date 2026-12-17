@@ -556,9 +556,6 @@ const Recursos = () => {
           <h1 className="mt-5 text-3xl font-extrabold leading-tight text-white sm:text-4xl lg:text-5xl">
             Empieza a usar la IA hoy, sin costo
           </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-lg text-white/90">
-            Elige un recurso, déjanos tus datos y accede al instante.
-          </p>
         </div>
       </section>
 
