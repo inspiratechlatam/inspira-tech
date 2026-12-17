@@ -1,10 +1,10 @@
 /**
  * Recurso 2: "Las 5 apps que pagas y puedes armar tú" (un prompt maestro por app y el repo de partida).
  */
-import { program } from "./program";
+import { LEGACY_FORM_URL, program } from "./program";
 import type { Block, Recurso } from "./recursos";
 
-const RESERVAR = { label: "Reservar mi cupo", href: "/inscripcion" };
+const RESERVAR = { label: "Reservar mi cupo", href: LEGACY_FORM_URL };
 const prompt = (title: string, text: string): Block => ({ t: "prompt", title, text });
 const repo = (href: string): Block => ({ t: "link", label: "Ver el repo en GitHub", href });
 const semanas = program.sessions;
