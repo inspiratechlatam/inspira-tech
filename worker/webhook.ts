@@ -1,33 +1,46 @@
 /**
  * POST /api/webhooks/mercadopago: única vía para marcar una inscripción como pagada.
- * Nunca se confía en el contenido de la notificación: se verifica la firma y se consulta el pago.
+ * Nunca se confía en el contenido de la notificación: se verifica la firma y se consulta la orden.
+ *
+ * Estados de la orden (API de Orders de Checkout Pro):
+ *   processed (accredited)  pago aprobado          -> pagado
+ *   failed                  pago rechazado         -> sigue pendiente, con el motivo anotado
+ *   refunded                devuelta por completo  -> reembolsado
+ *   created / processing / action_required / canceled -> sin cambios (se espera otro aviso)
  */
 import { program } from "../src/config/program";
 import { syncInscription } from "./airtable";
 import { CURRENCY, TEST_PRICE } from "./config";
 import { sendWelcome } from "./email";
 import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
-import { getPayment, inscripcionIdFrom, verifySignature, type Fetch, type Payment } from "./mercadopago";
+import { getOrder, inscripcionIdFrom, verifySignature, type Fetch, type Order } from "./mercadopago";
 
 const PRICES: number[] = [program.earlyBird.price, program.regular.price];
 
-/** Aplica el estado de un pago a su inscripción. Se puede repetir sin duplicar nada. */
-export const applyPayment = async (sql: Sql, payment: Payment, env: Partial<Env> = {}) => {
-  const id = inscripcionIdFrom(payment.external_reference);
+/** El pago que cobró la orden; si no se informa, se usa el ID de la propia orden. */
+const chargedPaymentId = (order: Order) => {
+  const payments = order.transactions?.payments ?? [];
+  const charged = payments.find((p) => p.status === "processed" || p.status === "refunded") ?? payments[payments.length - 1];
+  return String(charged?.id ?? order.id);
+};
+
+/** Aplica el estado de una orden a su inscripción. Se puede repetir sin duplicar nada. */
+export const applyOrder = async (sql: Sql, order: Order, env: Partial<Env> = {}) => {
+  const id = inscripcionIdFrom(order.external_reference);
   if (!id) return { id: null, result: "sin_referencia" };
-  const paymentId = String(payment.id);
+  const paymentId = chargedPaymentId(order);
 
   const [row] = await sql`
     select estado, monto::float8 as monto, mp_payment_id, correo from inscripciones where id = ${id}`;
   if (!row) return { id: null, result: "sin_inscripcion" };
 
-  if (payment.status === "approved") {
-    const amount = Number(payment.transaction_amount);
-    const expected = Number(payment.metadata?.monto ?? row.monto);
+  if (order.status === "processed") {
+    const amount = Number(order.total_paid_amount ?? order.total_amount);
+    const expected = Number(row.monto);
     const validPrice = PRICES.includes(amount) || (amount === TEST_PRICE && isTestEmail(env, row.correo));
-    if (payment.currency_id !== CURRENCY || amount !== expected || !validPrice) {
+    if (order.currency !== CURRENCY || amount !== expected || !validPrice) {
       await sql`
-        update inscripciones set observacion = ${`Revisar: pago ${paymentId} de ${amount} ${payment.currency_id} no coincide`},
+        update inscripciones set observacion = ${`Revisar: pago ${paymentId} de ${amount} ${order.currency} no coincide`},
           actualizado_en = now()
         where id = ${id}`;
       return { id, result: "monto_no_coincide" };
@@ -42,23 +55,28 @@ export const applyPayment = async (sql: Sql, payment: Payment, env: Partial<Env>
     }
     const tier = amount === program.earlyBird.price ? "early_bird" : "regular";
     await sql`
-      update inscripciones set estado = 'pagado', precio_tipo = ${tier}, monto = ${amount}, moneda = ${payment.currency_id},
-        mp_payment_id = ${paymentId}, pagado_en = ${payment.date_approved ?? new Date().toISOString()},
+      update inscripciones set estado = 'pagado', precio_tipo = ${tier}, monto = ${amount}, moneda = ${order.currency},
+        mp_payment_id = ${paymentId}, pagado_en = ${order.last_updated_date ?? new Date().toISOString()},
         reserva_vence_en = null, actualizado_en = now(),
         observacion = case when observacion like 'Último intento%' then null else observacion end
       where id = ${id} and estado <> 'pagado'`;
     return { id, result: "pagado" };
   }
 
-  if ((payment.status === "refunded" || payment.status === "charged_back") && row.mp_payment_id === paymentId) {
+  if (order.status === "refunded" && row.mp_payment_id === paymentId) {
     await sql`update inscripciones set estado = 'reembolsado', actualizado_en = now() where id = ${id} and estado = 'pagado'`;
     return { id, result: "reembolsado" };
   }
 
   // Un intento rechazado deja la inscripción pendiente para que pueda volver a intentar.
   // Se anota el motivo que informa Mercado Pago, para poder ayudar a la persona.
-  if (payment.status === "rejected" && row.estado === "pendiente") {
-    const reason = `Último intento rechazado: ${payment.status_detail ?? "sin detalle"} (${payment.payment_method_id ?? "?"})`;
+  // Tras un rechazo la orden puede quedar en "failed" o en "action_required / waiting_retry"; en ambos casos
+  // el motivo está en el último pago.
+  const lastPayment = (order.transactions?.payments ?? []).slice(-1)[0];
+  const rejected = order.status === "failed" || (order.status === "action_required" && lastPayment?.status === "failed");
+  if (rejected && row.estado === "pendiente") {
+    const detail = lastPayment?.status_detail ?? order.status_detail ?? "sin detalle";
+    const reason = `Último intento rechazado: ${detail} (${lastPayment?.payment_method?.id ?? "?"})`;
     await sql`update inscripciones set observacion = ${reason}, actualizado_en = now() where id = ${id}`;
     return { id, result: "rechazado" };
   }
@@ -78,8 +96,8 @@ export const handleWebhook = async (
   const url = new URL(request.url);
   const dataId = url.searchParams.get("data.id");
   const type = url.searchParams.get("type") ?? url.searchParams.get("topic");
-  // Otros avisos (por ejemplo merchant_order) no se usan.
-  if (type !== "payment" || !dataId) return json({ ok: true, ignored: true });
+  // Solo se usa el evento "Order (Mercado Pago)"; los demás avisos se reconocen y se ignoran.
+  if (type !== "order" || !dataId) return json({ ok: true, ignored: true });
 
   const valid = await verifySignature(env.MP_WEBHOOK_SECRET!, {
     signature: request.headers.get("x-signature"),
@@ -89,9 +107,9 @@ export const handleWebhook = async (
   if (!valid) return json({ ok: false, reason: "signature" }, 401);
 
   try {
-    const payment = await getPayment(env.MP_ACCESS_TOKEN!, dataId, fetchFn);
-    if (!payment) return json({ ok: true, ignored: true });
-    const { id, result } = await applyPayment(sql, payment, env);
+    const order = await getOrder(env.MP_ACCESS_TOKEN!, dataId, fetchFn);
+    if (!order) return json({ ok: true, ignored: true });
+    const { id, result } = await applyOrder(sql, order, env);
     console.log("mercadopago:", result, id ?? "-");
     if (id && airtableEnabled(env)) defer(syncInscription(sql, env, id, fetchFn));
     // Solo envía si la inscripción está pagada y aún no recibió el correo.
