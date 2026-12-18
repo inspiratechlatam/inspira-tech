@@ -1,8 +1,11 @@
 /** Mercado Pago (Checkout Pro con la API de Orders): crear el cobro, consultar la orden y verificar notificaciones. */
 import { program } from "../src/config/program";
-import { EXCLUDED_PAYMENT_TYPES, SEND_PAYER_TO_MP } from "./config";
+import { EXCLUDED_PAYMENT_TYPES, SEND_PAYER_TO_MP, STATEMENT_DESCRIPTOR } from "./config";
 
 const API = "https://api.mercadopago.com";
+
+/** ID de integrador (developer) de Mercado Pago: identifica nuestra integración y mejora el puntaje de calidad. No es un secreto. */
+const INTEGRATOR_ID = "dev_2fc21729fa9511f1a4a062c6f0f8adc6";
 
 export type Fetch = typeof fetch;
 
@@ -48,6 +51,8 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
     total_amount: money(input.monto),
     external_reference: externalReference(input.inscripcionId),
     description: `${program.name} · ${program.cohort}`,
+    // Identifica nuestra integración para la medición de calidad de Mercado Pago.
+    integration_data: { integrator_id: INTEGRATOR_ID },
     // Duración ISO 8601 (por ejemplo PT15M): la orden vence junto con la reserva del cupo.
     expiration_time: `PT${input.expiresInMinutes}M`,
     ...(SEND_PAYER_TO_MP
@@ -79,6 +84,7 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
         ...(isPublic ? { auto_return: "approved" } : {}),
       },
       payment_method: { not_allowed_types: EXCLUDED_PAYMENT_TYPES },
+      statement_descriptor: STATEMENT_DESCRIPTOR,
     },
   };
 
@@ -87,6 +93,7 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
     headers: {
       authorization: `Bearer ${token}`,
       "content-type": "application/json",
+      "x-integrator-id": INTEGRATOR_ID,
       // Un intento nuevo = una orden nueva; si la petición se repite por red, no se duplica.
       "x-idempotency-key": crypto.randomUUID(),
     },
@@ -127,7 +134,7 @@ export const getOrder = async (token: string, id: string, fetchFn: Fetch = fetch
   const candidates = [...new Set([id, id.toUpperCase()])];
   for (const candidate of candidates) {
     const response = await fetchFn(`${API}/v1/orders/${encodeURIComponent(candidate)}`, {
-      headers: { authorization: `Bearer ${token}` },
+      headers: { authorization: `Bearer ${token}`, "x-integrator-id": INTEGRATOR_ID },
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 404) continue;
