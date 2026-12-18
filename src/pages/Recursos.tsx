@@ -45,14 +45,14 @@ const PromptBox = ({ title, text, resource }: { title: string; text: string; res
   };
   return (
     <div className="overflow-hidden rounded-2xl bg-[#0b0d3d] shadow-sm ring-1 ring-inspira-darkBlue/20">
-      <div className="flex items-center justify-between gap-3 px-4 py-3">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-3 py-3 sm:px-4">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
           {step ? (
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-inspira-turquoise text-sm font-extrabold text-inspira-darkBlue">{step[1]}</span>
           ) : (
             <Sparkles className="h-5 w-5 shrink-0 text-inspira-turquoise" />
           )}
-          <p className="truncate text-sm font-bold text-white">
+          <p className="min-w-0 text-sm font-bold leading-snug text-white sm:truncate">
             {step ? <><span className="text-white/60">Paso {step[1]} · </span>{step[2]}</> : title}
           </p>
         </div>
@@ -61,7 +61,7 @@ const PromptBox = ({ title, text, resource }: { title: string; text: string; res
           {copied ? "Copiado" : "Copiar prompt"}
         </button>
       </div>
-      <pre className="max-h-80 overflow-auto whitespace-pre-wrap border-t border-white/10 bg-black/20 p-4 font-mono text-[13px] leading-relaxed text-white/85">{text}</pre>
+      <pre className="max-h-80 overflow-auto whitespace-pre-wrap border-t border-white/10 bg-black/20 p-3 font-mono text-[12px] sm:p-4 sm:text-[13px] leading-relaxed text-white/85">{text}</pre>
     </div>
   );
 };
@@ -218,7 +218,7 @@ const PromoCard = ({ block, resource }: { block: Extract<Block, { t: "promo" }>;
     { icon: Rocket, big: "1 proyecto", small: "terminado y publicado" },
   ];
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#040535] via-[#1b1a8a] to-[#4740ff] p-6 text-white shadow-lg md:p-8">
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#040535] via-[#1b1a8a] to-[#4740ff] p-5 text-white shadow-lg sm:p-6 md:p-8">
       {/* gráfico decorativo */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-inspira-turquoise/25 blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-inspira-green/20 blur-2xl" />
@@ -238,24 +238,35 @@ const PromoCard = ({ block, resource }: { block: Extract<Block, { t: "promo" }>;
         {block.full && (
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             {stats.map(({ icon: Icon, big, small }) => (
-              <div key={big} className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm">
-                <Icon className="h-5 w-5 text-inspira-turquoise" />
-                <p className="mt-2 font-montserrat text-lg font-extrabold">{big}</p>
-                <p className="text-xs text-white/70">{small}</p>
+              <div key={big} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur-sm sm:block sm:p-4">
+                <Icon className="h-5 w-5 shrink-0 text-inspira-turquoise" />
+                <div>
+                  <p className="font-montserrat text-base font-extrabold sm:mt-2 sm:text-lg">{big}</p>
+                  <p className="text-xs text-white/70">{small}</p>
+                </div>
               </div>
             ))}
           </div>
         )}
 
-        <a
-          href={block.cta.href}
-          target="_blank"
-          rel="noopener"
-          onClick={() => track("Resource CTA Clicked", { resource, label: block.cta.label })}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-inspira-turquoise px-7 py-3 text-sm font-bold text-inspira-darkBlue shadow-lg shadow-inspira-turquoise/30 hover:brightness-95"
-        >
-          {block.cta.label} <ArrowRight className="h-4 w-4" />
-        </a>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a
+            href={block.cta.href}
+            target="_blank"
+            rel="noopener"
+            onClick={() => track("Resource CTA Clicked", { resource, label: block.cta.label })}
+            className="inline-flex items-center gap-2 rounded-full bg-inspira-turquoise px-7 py-3 text-sm font-bold text-inspira-darkBlue shadow-lg shadow-inspira-turquoise/30 hover:brightness-95"
+          >
+            {block.cta.label} <ArrowRight className="h-4 w-4" />
+          </a>
+          <Link
+            to="/"
+            onClick={() => track("Resource CTA Clicked", { resource, label: "Conoce más" })}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-inspira-turquoise"
+          >
+            Conoce más <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );
@@ -440,7 +451,7 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   };
 
   return (
-    <article className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-gray-200 md:p-8">
+    <article className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-gray-200 sm:p-6 md:p-8">
       <span className="rounded-full bg-inspira-purple/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-inspira-purple">
         {recurso.format}
       </span>
@@ -551,7 +562,7 @@ export const RecursoDetalle = () => {
           </h1>
         </div>
       </section>
-      <section className="bg-gray-50 px-4 py-10 md:py-14">
+      <section className="bg-gray-50 px-2 py-8 sm:px-4 md:py-14">
         <div className="mx-auto max-w-4xl">
           {recurso ? (
             <ResourceCard recurso={recurso} />
