@@ -52,6 +52,7 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
     external_reference: externalReference(input.inscripcionId),
     description: `${program.name} · ${program.cohort}`,
     // Identifica nuestra integración para la medición de calidad de Mercado Pago.
+    // Va solo aquí: enviarlo también como cabecera x-integrator-id hizo fallar esa medición.
     integration_data: { integrator_id: INTEGRATOR_ID },
     // Duración ISO 8601 (por ejemplo PT15M): la orden vence junto con la reserva del cupo.
     expiration_time: `PT${input.expiresInMinutes}M`,
@@ -93,7 +94,6 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
     headers: {
       authorization: `Bearer ${token}`,
       "content-type": "application/json",
-      "x-integrator-id": INTEGRATOR_ID,
       // Un intento nuevo = una orden nueva; si la petición se repite por red, no se duplica.
       "x-idempotency-key": crypto.randomUUID(),
     },
@@ -134,7 +134,7 @@ export const getOrder = async (token: string, id: string, fetchFn: Fetch = fetch
   const candidates = [...new Set([id, id.toUpperCase()])];
   for (const candidate of candidates) {
     const response = await fetchFn(`${API}/v1/orders/${encodeURIComponent(candidate)}`, {
-      headers: { authorization: `Bearer ${token}`, "x-integrator-id": INTEGRATOR_ID },
+      headers: { authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 404) continue;
