@@ -8,7 +8,7 @@ import { getEnrollmentPhase, program } from "../src/config/program";
 import { syncInscription } from "./airtable";
 import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES, TEST_PRICE } from "./config";
 import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
-import { createPreference, type Fetch } from "./mercadopago";
+import { createOrder, type Fetch } from "./mercadopago";
 import { verifyTurnstile } from "./turnstile";
 
 const MAX_BODY_BYTES = 12_000;
@@ -156,7 +156,7 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
       await sql`update inscripciones set precio_tipo = 'regular', monto = ${TEST_PRICE} where id = ${id}`;
     }
 
-    const preference = await createPreference(
+    const order = await createOrder(
       env.MP_ACCESS_TOKEN!,
       {
         inscripcionId: id,
@@ -167,14 +167,15 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
         dni: data.dni,
         precioTipo: slot.o_precio_tipo,
         monto: Number(slot.o_monto),
-        expiresAt: new Date(now.getTime() + RESERVATION_MINUTES * 60_000),
+        expiresInMinutes: RESERVATION_MINUTES,
         siteOrigin: new URL(request.url).origin,
       },
       fetchFn,
     );
-    await sql`update inscripciones set mp_preference_id = ${preference.id}, actualizado_en = now() where id = ${id}`;
+    // La columna se llama mp_preference_id por historia: ahora guarda el ID de la orden de Mercado Pago.
+    await sql`update inscripciones set mp_preference_id = ${order.id}, actualizado_en = now() where id = ${id}`;
     syncLater();
-    return json({ ok: true, checkoutUrl: preference.checkoutUrl });
+    return json({ ok: true, checkoutUrl: order.checkoutUrl });
   } catch (error) {
     console.error("inscripciones: no se pudo crear el cobro", id, (error as Error).message.slice(0, 120));
     // Sin cobro creado, el cupo apartado se libera de inmediato.

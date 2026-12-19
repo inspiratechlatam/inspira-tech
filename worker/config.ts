@@ -9,6 +9,8 @@ export const TEST_PRICE = 30;
 export const SEND_PAYER_TO_MP: boolean = true;
 /** Medios en efectivo: tardan en aprobarse y complican el límite de cupos. */
 export const EXCLUDED_PAYMENT_TYPES = ["ticket", "atm"];
+/** Texto que ve la persona en el resumen de su tarjeta; ayuda a reconocer el cobro y evita contracargos. */
+export const STATEMENT_DESCRIPTOR = "INSPIRATECH";
 export const AIRTABLE_TABLES = { paid: "Pagados", pending: "Pendientes" } as const;
 /** Remitente del correo de bienvenida. El dominio debe ser el mismo que está verificado en Resend. */
 export const EMAIL_FROM = "Inspira Tech <hola@inspiratech.lat>";

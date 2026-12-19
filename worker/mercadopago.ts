@@ -1,26 +1,30 @@
-/** Mercado Pago (Checkout Pro): crear el cobro, consultar pagos y verificar notificaciones. */
+/** Mercado Pago (Checkout Pro con la API de Orders): crear el cobro, consultar la orden y verificar notificaciones. */
 import { program } from "../src/config/program";
-import { CURRENCY, EXCLUDED_PAYMENT_TYPES, SEND_PAYER_TO_MP } from "./config";
+import { EXCLUDED_PAYMENT_TYPES, SEND_PAYER_TO_MP, STATEMENT_DESCRIPTOR } from "./config";
 
 const API = "https://api.mercadopago.com";
 
+/** ID de integrador (developer) de Mercado Pago: identifica nuestra integración y mejora el puntaje de calidad. No es un secreto. */
+const INTEGRATOR_ID = "dev_2fc21729fa9511f1a4a062c6f0f8adc6";
+
 export type Fetch = typeof fetch;
 
-/** Fecha en el formato ISO 8601 con zona horaria de Perú. */
-const peruIso = (date: Date) => new Date(date.getTime() - 5 * 3600_000).toISOString().replace("Z", "-05:00");
-
-export type PreferenceInput = {
+export type OrderInput = {
   inscripcionId: string;
   nombre: string;
   apellidos: string;
   correo: string;
   precioTipo: "early_bird" | "regular";
   monto: number;
-  expiresAt: Date;
+  /** Minutos que la orden sigue disponible para pagar. */
+  expiresInMinutes: number;
   siteOrigin: string;
   celular: string;
   dni?: string;
 };
+
+/** La API de Orders recibe los importes como texto con dos decimales. */
+const money = (value: number) => value.toFixed(2);
 
 /** Mercado Pago pide el código de país aparte; solo se separa con seguridad en los números de Perú. */
 const payerPhone = (celular: string) =>
@@ -29,74 +33,115 @@ const payerPhone = (celular: string) =>
 export const externalReference = (id: string) => `insc-${id}`;
 export const inscripcionIdFrom = (reference: unknown) => /^insc-(\d+)$/.exec(String(reference ?? ""))?.[1] ?? null;
 
-export const createPreference = async (token: string, input: PreferenceInput, fetchFn: Fetch = fetch) => {
+/** Código de error que informa Mercado Pago, sin datos personales, para poder diagnosticar. */
+const errorCode = async (response: Response) => {
+  try {
+    const body = (await response.json()) as { errors?: { code?: string }[] };
+    return body.errors?.[0]?.code ?? "sin_codigo";
+  } catch {
+    return "sin_cuerpo";
+  }
+};
+
+export const createOrder = async (token: string, input: OrderInput, fetchFn: Fetch = fetch) => {
   const isPublic = input.siteOrigin.startsWith("https://");
   const body = {
+    type: "online",
+    processing_mode: "manual",
+    total_amount: money(input.monto),
+    external_reference: externalReference(input.inscripcionId),
+    description: `${program.name} · ${program.cohort}`,
+    // Identifica nuestra integración para la medición de calidad de Mercado Pago.
+    // Va solo aquí: enviarlo también como cabecera x-integrator-id hizo fallar esa medición.
+    integration_data: { integrator_id: INTEGRATOR_ID },
+    // Duración ISO 8601 (por ejemplo PT15M): la orden vence junto con la reserva del cupo.
+    expiration_time: `PT${input.expiresInMinutes}M`,
+    ...(SEND_PAYER_TO_MP
+      ? {
+          payer: {
+            email: input.correo,
+            first_name: input.nombre,
+            last_name: input.apellidos,
+            ...payerPhone(input.celular),
+            ...(input.dni ? { identification: { type: "DNI", number: input.dni } } : {}),
+          },
+        }
+      : {}),
     items: [
       {
-        id: input.precioTipo,
+        external_code: input.precioTipo,
         title: `${program.name} · ${program.cohort}`,
         description: `Programa online en vivo de ${program.sessions} sesiones`,
         category_id: "learnings",
         quantity: 1,
-        currency_id: CURRENCY,
-        unit_price: input.monto,
+        unit_price: money(input.monto),
       },
     ],
-    ...(SEND_PAYER_TO_MP ? { payer: { name: input.nombre, surname: input.apellidos, email: input.correo, ...payerPhone(input.celular),
-          ...(input.dni ? { identification: { type: "DNI", number: input.dni } } : {}) } } : {}),
-    external_reference: externalReference(input.inscripcionId),
-    statement_descriptor: "INSPIRATECH",
-    metadata: { precio_tipo: input.precioTipo, monto: input.monto },
-    back_urls: {
-      success: `${input.siteOrigin}/gracias?estado=ok`,
-      pending: `${input.siteOrigin}/gracias?estado=pendiente`,
-      failure: `${input.siteOrigin}/gracias?estado=error`,
+    config: {
+      online: {
+        success_url: `${input.siteOrigin}/gracias?estado=ok`,
+        pending_url: `${input.siteOrigin}/gracias?estado=pendiente`,
+        failure_url: `${input.siteOrigin}/gracias?estado=error`,
+        ...(isPublic ? { auto_return: "approved" } : {}),
+      },
+      payment_method: { not_allowed_types: EXCLUDED_PAYMENT_TYPES },
+      statement_descriptor: STATEMENT_DESCRIPTOR,
     },
-    ...(isPublic
-      ? { auto_return: "approved", notification_url: `${input.siteOrigin}/api/webhooks/mercadopago?source_news=webhooks` }
-      : {}),
-    // Sin modo binario: un pago dudoso puede quedar en revisión en vez de rechazarse al instante.
-    binary_mode: false,
-    payment_methods: { excluded_payment_types: EXCLUDED_PAYMENT_TYPES.map((id) => ({ id })) },
-    expires: true,
-    expiration_date_from: peruIso(new Date(Date.now() - 60_000)),
-    expiration_date_to: peruIso(input.expiresAt),
   };
 
-  const response = await fetchFn(`${API}/checkout/preferences`, {
+  const response = await fetchFn(`${API}/v1/orders`, {
     method: "POST",
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      // Un intento nuevo = una orden nueva; si la petición se repite por red, no se duplica.
+      "x-idempotency-key": crypto.randomUUID(),
+    },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`preferencia: HTTP ${response.status}`);
-  const result = (await response.json()) as { id?: string; init_point?: string };
-  if (!result.id || !result.init_point) throw new Error("preferencia: respuesta incompleta");
-  return { id: result.id, checkoutUrl: result.init_point };
+  if (!response.ok) throw new Error(`orden: HTTP ${response.status} ${await errorCode(response)}`);
+  const result = (await response.json()) as { id?: string; checkout_url?: string };
+  if (!result.id || !result.checkout_url) throw new Error("orden: respuesta incompleta");
+  return { id: result.id, checkoutUrl: result.checkout_url };
 };
 
-export type Payment = {
-  id: number | string;
-  status: string;
-  transaction_amount: number;
-  currency_id: string;
-  external_reference?: string;
-  date_approved?: string | null;
+/** Un intento de pago dentro de la orden. */
+export type OrderPayment = {
+  id?: string;
+  status?: string;
   status_detail?: string;
-  payment_method_id?: string;
-  metadata?: { precio_tipo?: string; monto?: number };
+  amount?: string;
+  paid_amount?: string;
+  payment_method?: { id?: string; type?: string };
 };
 
-/** Devuelve null si el pago no existe. Lanza un error si Mercado Pago no responde bien. */
-export const getPayment = async (token: string, id: string, fetchFn: Fetch = fetch): Promise<Payment | null> => {
-  const response = await fetchFn(`${API}/v1/payments/${encodeURIComponent(id)}`, {
-    headers: { authorization: `Bearer ${token}` },
-    signal: AbortSignal.timeout(10_000),
-  });
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`pago: HTTP ${response.status}`);
-  return (await response.json()) as Payment;
+export type Order = {
+  id: string;
+  status: string;
+  status_detail?: string;
+  currency?: string;
+  total_amount?: string;
+  total_paid_amount?: string;
+  external_reference?: string;
+  last_updated_date?: string;
+  transactions?: { payments?: OrderPayment[] };
+};
+
+/** Devuelve null si la orden no existe. Lanza un error si Mercado Pago no responde bien. */
+export const getOrder = async (token: string, id: string, fetchFn: Fetch = fetch): Promise<Order | null> => {
+  // La API distingue mayúsculas: el ID real es ORD... Si el aviso trae otra forma, se reintenta en mayúsculas.
+  const candidates = [...new Set([id, id.toUpperCase()])];
+  for (const candidate of candidates) {
+    const response = await fetchFn(`${API}/v1/orders/${encodeURIComponent(candidate)}`, {
+      headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (response.status === 404) continue;
+    if (!response.ok) throw new Error(`orden: HTTP ${response.status}`);
+    return (await response.json()) as Order;
+  }
+  return null;
 };
 
 const hex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -104,7 +149,7 @@ const hex = (buffer: ArrayBuffer) => [...new Uint8Array(buffer)].map((b) => b.to
 /**
  * Firma de las notificaciones (cabecera x-signature = "ts=...,v1=..."):
  * HMAC-SHA256 de "id:<data.id>;request-id:<x-request-id>;ts:<ts>;" con la clave secreta.
- * Mismo cálculo que el validador del SDK oficial.
+ * El ID de una orden llega en mayúsculas (ORD...) y Mercado Pago lo firma en minúsculas.
  */
 export const verifySignature = async (
   secret: string,
@@ -117,15 +162,19 @@ export const verifySignature = async (
     }),
   );
   if (!/^\d+$/.test(parts.ts ?? "") || !/^[0-9a-f]{64}$/i.test(parts.v1 ?? "")) return false;
-  const manifest = [dataId && `id:${dataId}`, requestId && `request-id:${requestId}`, `ts:${parts.ts}`]
-    .filter(Boolean)
-    .join(";") + ";";
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
     "sign",
   ]);
-  const expected = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(manifest)));
   const received = parts.v1.toLowerCase();
-  let difference = 0;
-  for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ received.charCodeAt(i);
-  return difference === 0;
+  // Se acepta el ID en minúsculas (lo que indica la documentación) y tal cual llega
+  // (lo que firma el simulador del panel). Ambas variantes dependen de la clave secreta.
+  const ids = dataId ? [...new Set([dataId.toLowerCase(), dataId])] : [null];
+  for (const id of ids) {
+    const manifest = [id && `id:${id}`, requestId && `request-id:${requestId}`, `ts:${parts.ts}`].filter(Boolean).join(";") + ";";
+    const expected = hex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(manifest)));
+    let difference = 0;
+    for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ received.charCodeAt(i);
+    if (difference === 0) return true;
+  }
+  return false;
 };
