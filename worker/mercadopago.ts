@@ -21,6 +21,8 @@ export type OrderInput = {
   siteOrigin: string;
   celular: string;
   dni?: string;
+  /** Identifica el dispositivo de quien paga; mejora la aprobación. */
+  deviceId?: string;
 };
 
 /** La API de Orders recibe los importes como texto con dos decimales. */
@@ -96,6 +98,7 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
       "content-type": "application/json",
       // Un intento nuevo = una orden nueva; si la petición se repite por red, no se duplica.
       "x-idempotency-key": crypto.randomUUID(),
+      ...(input.deviceId ? { "x-meli-session-id": input.deviceId } : {}),
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),

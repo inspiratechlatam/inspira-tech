@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { track } from "@/lib/analytics";
 import { submitEnrollment, type FailureReason } from "@/lib/enrollment";
+import { getDeviceId, loadDeviceId } from "@/lib/mercadopagoDevice";
 import { useCurrentPrice } from "@/hooks/useCurrentPrice";
 import Turnstile from "@/components/Turnstile";
 import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "@/config/enrollmentOptions";
@@ -79,6 +80,8 @@ const Inscripcion = () => {
   const [attempt, setAttempt] = useState(0);
   const onToken = useCallback((token: string) => setTurnstileToken(token), []);
 
+  useEffect(loadDeviceId, []);
+
   const {
     register,
     handleSubmit,
@@ -127,6 +130,7 @@ const Inscripcion = () => {
       website: values.website ?? "",
       turnstileToken,
       dni: values.pais === "Perú" ? values.dni : undefined,
+      deviceId: getDeviceId(),
     });
 
     if ("reason" in result) {

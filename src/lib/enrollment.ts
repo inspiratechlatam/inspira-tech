@@ -24,6 +24,8 @@ export type EnrollmentData = {
   turnstileToken: string;
   /** Solo Perú. Se envía a Mercado Pago y no se guarda. */
   dni?: string;
+  /** Dispositivo de quien paga, para el antifraude de Mercado Pago. No se guarda. */
+  deviceId?: string;
 };
 
 const KNOWN_REASONS = ["not_configured", "closed", "captcha", "contact", "payment_error"] as const;

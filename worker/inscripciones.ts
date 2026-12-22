@@ -43,6 +43,8 @@ const schema = z.object({
   turnstileToken: z.string().max(2048).optional(),
   /** Solo para el antifraude de Mercado Pago: no se guarda ni se registra. */
   dni: z.string().regex(/^[0-9]{8}$/).optional(),
+  /** Device ID de Mercado Pago (antifraude). Viaja como cabecera; si llega con otro formato se ignora. */
+  deviceId: z.string().max(1000).regex(/^[\x21-\x7e]+$/).optional().catch(undefined),
 });
 
 type Options = {
@@ -165,6 +167,7 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
         correo: data.correo,
         celular: data.celular,
         dni: data.dni,
+        deviceId: data.deviceId,
         precioTipo: slot.o_precio_tipo,
         monto: Number(slot.o_monto),
         expiresInMinutes: RESERVATION_MINUTES,
