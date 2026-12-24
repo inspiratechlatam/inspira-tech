@@ -96,3 +96,6 @@ create table if not exists leads_recursos (
   creado_en   timestamptz not null default now(),
   unique (recurso, correo)
 );
+
+-- Copia de los interesados a Airtable (tabla "Interesados").
+alter table leads_recursos add column if not exists airtable_sincronizado_en timestamptz;

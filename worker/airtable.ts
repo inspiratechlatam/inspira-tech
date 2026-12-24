@@ -7,11 +7,11 @@ import { AIRTABLE_TABLES } from "./config";
 import { airtableEnabled, type Env, type Sql } from "./env";
 import type { Fetch } from "./mercadopago";
 
-const upsert = async (env: Partial<Env>, table: string, fields: Record<string, unknown>, fetchFn: Fetch) => {
+const upsert = async (env: Partial<Env>, table: string, records: { fields: Record<string, unknown> }[], fetchFn: Fetch) => {
   const response = await fetchFn(`https://api.airtable.com/v0/${env.AIRTABLE_BASE_ID}/${encodeURIComponent(table)}`, {
     method: "PATCH",
     headers: { authorization: `Bearer ${env.AIRTABLE_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ performUpsert: { fieldsToMergeOn: ["ID"] }, typecast: true, records: [{ fields }] }),
+    body: JSON.stringify({ performUpsert: { fieldsToMergeOn: ["ID"] }, typecast: true, records }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!response.ok) throw new Error(`airtable ${table}: HTTP ${response.status}`);
@@ -56,10 +56,10 @@ export const syncInscription = async (sql: Sql, env: Partial<Env>, id: string, f
     if (!row) return false;
     const fields = toFields(row);
     if (row.estado === "pendiente") {
-      await upsert(env, AIRTABLE_TABLES.pending, fields, fetchFn);
+      await upsert(env, AIRTABLE_TABLES.pending, [{ fields }], fetchFn);
     } else {
-      await upsert(env, AIRTABLE_TABLES.paid, fields, fetchFn);
-      await upsert(env, AIRTABLE_TABLES.pending, fields, fetchFn); // queda marcado como pagado
+      await upsert(env, AIRTABLE_TABLES.paid, [{ fields }], fetchFn);
+      await upsert(env, AIRTABLE_TABLES.pending, [{ fields }], fetchFn); // queda marcado como pagado
     }
     await sql`update inscripciones set airtable_sincronizado_en = now() where id = ${id} and actualizado_en::text = ${row.version}`;
     return true;
@@ -80,4 +80,40 @@ export const syncOutstanding = async (sql: Sql, env: Partial<Env>, limit = 20, f
   let done = 0;
   for (const row of rows) if (await syncInscription(sql, env, String(row.id), fetchFn)) done += 1;
   return done;
+};
+
+/**
+ * Copia a "Interesados" quienes pidieron un recurso gratis y aún no se copiaron.
+ * Van de 10 en 10 (máximo de Airtable por petición) para gastar pocas llamadas.
+ */
+export const syncLeads = async (sql: Sql, env: Partial<Env>, fetchFn: Fetch = fetch) => {
+  if (!airtableEnabled(env)) return 0;
+  try {
+    const rows = await sql`
+      select id, nombre, correo, celular, recurso, utm,
+        to_char(creado_en at time zone 'America/Lima', 'YYYY-MM-DD HH24:MI') as creado
+      from leads_recursos where airtable_sincronizado_en is null order by id limit 10`;
+    if (!rows.length) return 0;
+    const records = rows.map((r: any) => ({
+      fields: Object.fromEntries(
+        Object.entries({
+          ID: String(r.id),
+          Nombre: r.nombre,
+          Correo: r.correo,
+          Celular: r.celular,
+          Recurso: r.recurso,
+          "UTM source": r.utm?.utm_source,
+          "UTM medium": r.utm?.utm_medium,
+          "UTM campaign": r.utm?.utm_campaign,
+          "Fecha de registro": r.creado,
+        }).filter(([, value]) => value),
+      ),
+    }));
+    await upsert(env, AIRTABLE_TABLES.leads, records, fetchFn);
+    for (const r of rows) await sql`update leads_recursos set airtable_sincronizado_en = now() where id = ${r.id}`;
+    return rows.length;
+  } catch (error) {
+    console.error("airtable: interesados pendientes de reintento", (error as Error).message.slice(0, 120));
+    return 0;
+  }
 };
