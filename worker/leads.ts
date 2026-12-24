@@ -3,7 +3,8 @@
  * El recurso se muestra en la web después de enviar el formulario.
  */
 import { z } from "zod";
-import { json, type Env, type Sql } from "./env";
+import { syncLeads } from "./airtable";
+import { airtableEnabled, json, type Env, type Sql } from "./env";
 import type { Fetch } from "./mercadopago";
 import { verifyTurnstile } from "./turnstile";
 
@@ -24,10 +25,10 @@ const schema = z.object({
   turnstileToken: z.string().max(2048).optional(),
 });
 
-type Options = { env?: Partial<Env>; now?: Date; fetchFn?: Fetch };
+type Options = { env?: Partial<Env>; now?: Date; defer?: (task: Promise<unknown>) => void; fetchFn?: Fetch };
 
 export const handleLead = async (request: Request, sql: Sql | null, options: Options = {}) => {
-  const { env = {}, now = new Date(), fetchFn = fetch } = options;
+  const { env = {}, now = new Date(), defer = () => {}, fetchFn = fetch } = options;
 
   if (request.method !== "POST") return json({ ok: false, reason: "method_not_allowed" }, 405);
   const origin = request.headers.get("origin");
@@ -60,11 +61,13 @@ export const handleLead = async (request: Request, sql: Sql | null, options: Opt
     await sql`
       insert into leads_recursos (correo, nombre, celular, recurso, utm, acepto_en)
       values (${data.correo}, ${data.nombre}, ${data.celular}, ${data.recurso}, ${JSON.stringify(data.utm)}::jsonb, ${now.toISOString()})
-      on conflict (recurso, correo) do update set nombre = excluded.nombre, celular = excluded.celular, utm = excluded.utm`;
+      on conflict (recurso, correo) do update set nombre = excluded.nombre, celular = excluded.celular, utm = excluded.utm,
+        airtable_sincronizado_en = null`;
   } catch (error) {
     // Sin datos personales en los registros del servidor.
     console.error("recursos: error al guardar", (error as { code?: string })?.code ?? "desconocido");
     return json({ ok: false, reason: "error" }, 500);
   }
+  if (airtableEnabled(env)) defer(syncLeads(sql, env, fetchFn));
   return json({ ok: true });
 };
