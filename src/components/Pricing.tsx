@@ -18,7 +18,7 @@ const includes = [
   "Lovable, Supabase y n8n para construir y automatizar sin código",
   "Acceso al contenido del programa",
   "Comunidad exclusiva y networking",
-  "Proyecto propio con feedback de mentores y Demo Day",
+  "Proyecto propio y Demo Day",
   "Diploma al culminar el programa",
 ];
 

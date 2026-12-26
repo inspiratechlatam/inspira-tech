@@ -56,7 +56,7 @@ const Hero = () => {
           <p className="animate-fade-in animate-delay-100 mx-auto mt-8 max-w-2xl text-lg text-white/80 md:text-xl">
             En {program.sessions} semanas aprendes a usar IA con Claude, herramientas no-code y automatizaciones para
             destacar en tu trabajo o lanzar tu propio emprendimiento, y armas un portafolio con proyectos reales que
-            puedes mostrar. Sin saber programar, 80% práctico y con mentores del ecosistema tech de LATAM.
+            puedes mostrar. Sin saber programar, 80% práctico y con clases en vivo.
           </p>
 
           <div className="animate-fade-in animate-delay-200 mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">

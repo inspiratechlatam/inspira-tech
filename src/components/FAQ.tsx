@@ -22,7 +22,7 @@ const FAQ = () => {
     },
     {
       question: "¿Necesito saber programar?",
-      answer: "No. El programa está pensado para personas sin background técnico. Vas a construir tu landing, tu app y tus automatizaciones con herramientas no-code e inteligencia artificial, guiado paso a paso por los mentores. Solo necesitas una computadora, conexión a internet y muchas ganas de aprender.",
+      answer: "No. El programa está pensado para personas sin background técnico. Vas a construir tu landing, tu app y tus automatizaciones con herramientas no-code e inteligencia artificial, paso a paso en las clases en vivo. Solo necesitas una computadora, conexión a internet y muchas ganas de aprender.",
     },
     {
       question: "¿Cuánto tiempo requiere?",
@@ -38,7 +38,7 @@ const FAQ = () => {
     },
     {
       question: "¿Tiene costo?",
-      answer: `Sí. La inscripción es de S/${program.price.pen} en Perú o US$${program.price.usd} desde otros países, en un solo pago. Incluye las ${program.sessions} sesiones en vivo, el acceso al contenido del programa, la comunidad exclusiva, el feedback de mentores, el Demo Day y tu diploma. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia.`,
+      answer: `Sí. La inscripción es de S/${program.price.pen} en Perú o US$${program.price.usd} desde otros países, en un solo pago. Incluye las ${program.sessions} sesiones en vivo, el acceso al contenido del programa, la comunidad exclusiva, el Demo Day y tu diploma. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia.`,
     },
     {
       question: "¿Hasta cuándo puedo inscribirme?",

@@ -6,8 +6,8 @@ const reasons = [
     text: "Cada semana sales con algo hecho: tu landing, tu app, tus automatizaciones y un portafolio que puedes mostrar. Cierras con un Demo Day.",
   },
   {
-    title: "Mentores activos en la industria",
-    text: "Aprendes con profesionales que trabajan hoy en el ecosistema tech y te dan feedback real sobre tu proyecto.",
+    title: "Clases en vivo cada sábado",
+    text: "Son 8 clases en vivo donde aprendes paso a paso y aplicas lo aprendido a tu propio proyecto.",
   },
   {
     title: "Un stack moderno y aplicado",

@@ -16,7 +16,7 @@ export const instagramPosts: string[] = [
 export const communityPhotos = [
   { src: "/images/comunidad/encuentro-1.webp", alt: "Encuentro presencial de la comunidad Inspira Tech" },
   { src: "/images/comunidad/scale-challenge.webp", alt: "Equipo de Inspira Tech en el Scale Challenge de la Universidad del Pacífico" },
-  { src: "/images/comunidad/encuentro-3.webp", alt: "Mentoría durante un meetup de Inspira Tech" },
+  { src: "/images/comunidad/encuentro-3.webp", alt: "Conversación durante un meetup de Inspira Tech" },
   { src: "/images/comunidad/shebuilds.webp", alt: "Comunidad conectada en el evento SheBuilds con Lovable y Anthropic" },
   { src: "/images/comunidad/encuentro-4.webp", alt: "Conversación durante un meetup de la comunidad" },
 ];

@@ -18,7 +18,7 @@ const Terminos = () => (
         clase es el {firstClassLabel().toLowerCase()} de 2027.
       </li>
       <li>El programa es para personas mayores de edad ({program.minAge} años o más).</li>
-      <li>Incluye acceso a la comunidad, acompañamiento de mentores y proyecto personal con feedback.</li>
+      <li>Incluye acceso a la comunidad, clases en vivo y proyecto personal.</li>
       <li>
         La inscripción cubre solo el programa. No incluye licencias, suscripciones ni planes de pago de herramientas
         de terceros (por ejemplo, Claude, Lovable, Supabase o n8n). Si decides activar alguno, su costo corre por tu
