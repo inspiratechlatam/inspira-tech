@@ -15,7 +15,8 @@ import { sendWelcome } from "./email";
 import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
 import { getOrder, inscripcionIdFrom, verifySignature, type Fetch, type Order } from "./mercadopago";
 
-const PRICES: number[] = [program.earlyBird.price, program.regular.price];
+// Cualquier tramo vale: la orden pudo crearse justo antes de que subiera el precio.
+const PRICES: number[] = program.priceTiers.map((t) => t.pen);
 
 /** El pago que cobró la orden; si no se informa, se usa el ID de la propia orden. */
 const chargedPaymentId = (order: Order) => {
@@ -53,9 +54,8 @@ export const applyOrder = async (sql: Sql, order: Order, env: Partial<Env> = {})
         where id = ${id}`;
       return { id, result: "pago_duplicado" };
     }
-    const tier = amount === program.earlyBird.price ? "early_bird" : "regular";
     await sql`
-      update inscripciones set estado = 'pagado', precio_tipo = ${tier}, monto = ${amount}, moneda = ${order.currency},
+      update inscripciones set estado = 'pagado', monto = ${amount}, moneda = ${order.currency},
         mp_payment_id = ${paymentId}, pagado_en = ${order.last_updated_date ?? new Date().toISOString()},
         reserva_vence_en = null, actualizado_en = now(),
         observacion = case when observacion like 'Último intento%' then null else observacion end

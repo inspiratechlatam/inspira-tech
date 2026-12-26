@@ -32,18 +32,34 @@ export const program = {
   // Reembolsos: solo casos extremos y justificados (ver /terminos). Ajusta estos plazos si cambian.
   refund: { requestDaysAfterPayment: 7, reviewBusinessDays: 10 },
   // Primera clase (sábado). Formato AAAA-MM-DD, hora de Perú.
-  firstClassDate: "2027-01-23",
+  firstClassDate: "2027-02-06",
   // Pagos: abren y cierran en hora de Perú (GMT-5).
   paymentsOpenAt: "2026-11-23T00:00:00-05:00",
-  paymentsCloseAt: "2027-01-16T23:59:59-05:00",
-  // Precio único (sin early bird): S/ en Perú, US$ en otros países.
-  price: { pen: 315, usd: 90 },
-  // El cobro automático (Mercado Pago, en pausa) aún lee estos dos: se dejan iguales al precio único.
-  earlyBird: { price: 315 },
-  regular: { price: 315 },
+  paymentsCloseAt: "2027-02-03T23:59:59-05:00",
+  // El precio sube por fechas (hora de Perú): S/ en Perú, US$ en otros países.
+  // Cada tramo vale hasta `endsAt`; `changeLabel` es el día en que empieza el siguiente.
+  priceTiers: [
+    { name: "Precio de lanzamiento", endsAt: "2026-12-31T23:59:59-05:00", changeLabel: "1 de enero", pen: 315, usd: 90 },
+    { name: "Inscripción", endsAt: "2027-01-17T23:59:59-05:00", changeLabel: "18 de enero", pen: 380, usd: 110 },
+    { name: "Últimos cupos", endsAt: "2027-02-03T23:59:59-05:00", changeLabel: "", pen: 450, usd: 130 },
+  ],
   // TODO: confirmar el nombre/mes de la siguiente cohorte.
   nextCohortLabel: "abril (por confirmar)",
 } as const;
+
+const tierIndex = (now: Date) => {
+  const i = program.priceTiers.findIndex((t) => now <= new Date(t.endsAt));
+  return i === -1 ? program.priceTiers.length - 1 : i;
+};
+
+/** Precio vigente y el siguiente (si todavía va a subir). */
+export const getPriceTier = (now: Date = new Date()) => program.priceTiers[tierIndex(now)];
+export const getNextPriceTier = (now: Date = new Date()) => program.priceTiers[tierIndex(now) + 1] ?? null;
+
+export const priceScheduleLabel = () => {
+  const [a, b, c] = program.priceTiers.map((t) => `S/${t.pen} en Perú o US$${t.usd} desde otros países`);
+  return `${a} hasta el 31 de diciembre; ${b} del 1 al 17 de enero; y ${c} del 18 de enero al 3 de febrero`;
+};
 
 export type EnrollmentPhase = "pre" | "open" | "closed";
 

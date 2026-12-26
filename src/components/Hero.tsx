@@ -5,6 +5,8 @@ import { useCurrentPrice } from "@/hooks/useCurrentPrice";
 import {
   firstClassLabel,
   getEnrollmentPhase,
+  getNextPriceTier,
+  getPriceTier,
   paymentsCloseLabel,
   paymentsOpenLabel,
   program,
@@ -13,7 +15,8 @@ import {
 const Hero = () => {
   const phase = getEnrollmentPhase();
   const current = useCurrentPrice();
-  const priceLabel = `S/${current.price} o US$${current.usd}`;
+  const next = getNextPriceTier();
+  const priceLabel = `S/${current.price} o US$${current.usd}${next ? ` (sube el ${getPriceTier().changeLabel})` : ""}`;
 
   const priceNote =
     phase === "pre"

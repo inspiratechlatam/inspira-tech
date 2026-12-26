@@ -1,6 +1,6 @@
 import React from "react";
 import LegalPage from "@/components/LegalPage";
-import { CONTACT_EMAIL, firstClassLabel, program } from "@/config/program";
+import { CONTACT_EMAIL, firstClassLabel, priceScheduleLabel, program } from "@/config/program";
 
 // BORRADOR BASE: debe ser revisado por la persona responsable de lo legal antes de publicarse.
 // Reembolsos: política estricta definida por Inspira Tech (plazos en src/config/program.ts).
@@ -33,7 +33,7 @@ const Terminos = () => (
     <h2>Inscripción y pago</h2>
     <ul>
       <li>
-        El precio es de S/{program.price.pen} en Perú o US${program.price.usd} desde otros países, en un solo pago.
+        El precio se paga una sola vez y depende de la fecha de pago: {priceScheduleLabel()}.
       </li>
       <li>
         Los medios de pago se indican en el formulario de inscripción. Tu inscripción queda confirmada cuando

@@ -11,6 +11,7 @@ import {
   firstClassLabel,
   paymentsCloseLabel,
   paymentsOpenLabel,
+  priceScheduleLabel,
   program,
 } from "@/config/program";
 
@@ -38,7 +39,7 @@ const FAQ = () => {
     },
     {
       question: "¿Tiene costo?",
-      answer: `Sí. La inscripción es de S/${program.price.pen} en Perú o US$${program.price.usd} desde otros países, en un solo pago. Incluye las ${program.sessions} sesiones en vivo, el acceso al contenido del programa, la comunidad exclusiva, el Demo Day y tu diploma. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia.`,
+      answer: `Sí. El precio depende de la fecha en que pagues, en un solo pago: ${priceScheduleLabel()}. Incluye las ${program.sessions} sesiones en vivo, el acceso al contenido del programa, la comunidad exclusiva, el Demo Day y tu diploma. Este aporte nos ayuda a cubrir los costos del programa y mantener la calidad de la experiencia.`,
     },
     {
       question: "¿Hasta cuándo puedo inscribirme?",
