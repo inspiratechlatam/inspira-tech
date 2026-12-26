@@ -45,7 +45,7 @@ const ContentSection = () => {
       icon: <PresentationIcon className="h-6 w-6 text-white" />,
       title: "Sesión 5: Learning shot, feedback y tu pitch",
       date: dates[4],
-      description: "Presentas tu avance y recibes feedback claro de mentores y compañeros para afinar tu landing, tu MVP y tu propuesta de valor. Además preparas el pitch de tu proyecto.",
+      description: "Presentas tu avance y recibes feedback claro de tus compañeros para afinar tu landing, tu MVP y tu propuesta de valor. Además preparas el pitch de tu proyecto.",
       activity: "Pitch de tu proyecto y mini roadmap de mejoras con prioridades claras."
     },
     {
