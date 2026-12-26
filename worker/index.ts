@@ -3,6 +3,7 @@
  */
 import { neon } from "@neondatabase/serverless";
 import { syncLeads, syncOutstanding } from "./airtable";
+import { handleCountdown } from "./contador";
 import { sendOutstandingWelcomes } from "./email";
 import { airtableEnabled, emailEnabled, json, type Env, type Sql } from "./env";
 import { handleEnrollment } from "./inscripciones";
@@ -33,7 +34,8 @@ export default {
     if (pathname === "/api/inscripciones") return handleEnrollment(request, connect(env), { env, defer });
     if (pathname === "/api/recursos") return handleLead(request, connect(env), { env, defer });
     if (pathname === "/api/webhooks/mercadopago") return handleWebhook(request, env, connect(env), defer);
-    if (pathname === "/api/precio" && request.method === "GET") return handlePrice(env, connect(env));
+    if (pathname === "/api/contador.gif" && request.method === "GET") return handleCountdown();
+    if (pathname === "/api/precio" &&request.method === "GET") return handlePrice(env, connect(env));
     return json({ ok: false, reason: "not_found" }, 404);
   },
 
