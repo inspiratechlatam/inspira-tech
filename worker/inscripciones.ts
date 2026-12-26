@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "../src/config/enrollmentOptions";
-import { getEnrollmentPhase, program } from "../src/config/program";
+import { getEnrollmentPhase, getPriceTier, program } from "../src/config/program";
 import { syncInscription } from "./airtable";
 import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES, TEST_PRICE } from "./config";
 import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
@@ -148,8 +148,8 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
   try {
     const [slot] = await sql`
       select o_precio_tipo, o_monto::float8 as o_monto
-      from reservar_cupo(${id}, ${EARLY_BIRD_SLOTS}, ${RESERVATION_MINUTES}, ${program.earlyBird.price},
-        ${program.regular.price}, ${CURRENCY})`;
+      from reservar_cupo(${id}, ${EARLY_BIRD_SLOTS}, ${RESERVATION_MINUTES}, ${getPriceTier(now).pen},
+        ${getPriceTier(now).pen}, ${CURRENCY})`;
     if (!slot) return json({ ok: false, reason: "contact" }, 409);
     // Prueba con pago real: importe reducido y sin ocupar un cupo early bird.
     if (isTestEmail(env, data.correo)) {

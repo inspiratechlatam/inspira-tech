@@ -7,6 +7,8 @@ import { useCurrentPrice } from "@/hooks/useCurrentPrice";
 import {
   firstClassLabel,
   getEnrollmentPhase,
+  getNextPriceTier,
+  getPriceTier,
   paymentsCloseLabel,
   paymentsOpenLabel,
   program,
@@ -25,12 +27,16 @@ const includes = [
 const Pricing = () => {
   const phase = getEnrollmentPhase();
   const current = useCurrentPrice();
+  const tier = getPriceTier();
+  const next = phase === "closed" ? null : getNextPriceTier();
 
   const countdown =
     phase === "pre"
       ? { label: "Abren las inscripciones en", target: program.paymentsOpenAt }
       : phase === "open"
-        ? { label: "Cierran las inscripciones en", target: program.paymentsCloseAt }
+        ? next
+          ? { label: `El precio sube a US$${next.usd} en`, target: tier.endsAt }
+          : { label: "Cierran las inscripciones en", target: program.paymentsCloseAt }
         : null;
 
   const deadline =
@@ -62,7 +68,7 @@ const Pricing = () => {
 
         <div className="relative mx-auto max-w-md rounded-3xl bg-white p-6 shadow-2xl ring-2 ring-inspira-turquoise md:p-8">
           <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-inspira-turquoise px-4 py-1 text-xs font-bold uppercase tracking-wider text-inspira-darkBlue">
-            Inscripción
+            {tier.name}
           </span>
 
           <div className="mt-1 text-center">
@@ -73,6 +79,11 @@ const Pricing = () => {
             <p className="mt-2 text-sm font-semibold text-inspira-purple">
               Menos de S/{Math.ceil(current.price / program.sessions)} por sesión en vivo
             </p>
+            {next && (
+              <p className="mt-2 text-sm font-bold text-inspira-darkBlue">
+                El {tier.changeLabel} sube a S/{next.pen} (US${next.usd})
+              </p>
+            )}
           </div>
 
           <ul className="mt-6 space-y-2.5">

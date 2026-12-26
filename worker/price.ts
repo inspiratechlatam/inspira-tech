@@ -1,11 +1,11 @@
 /** GET /api/precio: precio vigente para mostrar. No revela cuántos cupos quedan. */
-import { program } from "../src/config/program";
+import { getPriceTier, program } from "../src/config/program";
 import { EARLY_BIRD_SLOTS } from "./config";
 import { json, paymentsEnabled, type Env, type Sql } from "./env";
 
 export const handlePrice = async (env: Partial<Env>, sql: Sql | null) => {
   const response = (tier: "early_bird" | "regular") =>
-    json({ ok: true, tier, price: tier === "early_bird" ? program.earlyBird.price : program.regular.price });
+    json({ ok: true, tier, price: getPriceTier().pen });
   if (!sql || !paymentsEnabled(env)) return response("early_bird");
   try {
     const [row] = await sql`

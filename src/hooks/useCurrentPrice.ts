@@ -1,6 +1,9 @@
-import { program } from "@/config/program";
+import { getPriceTier } from "@/config/program";
 
 export type CurrentPrice = { tier: "regular"; price: number; usd: number };
 
-/** Precio único del programa (sin early bird). */
-export const useCurrentPrice = (): CurrentPrice => ({ tier: "regular", price: program.price.pen, usd: program.price.usd });
+/** Precio vigente según la fecha. */
+export const useCurrentPrice = (): CurrentPrice => {
+  const { pen, usd } = getPriceTier();
+  return { tier: "regular", price: pen, usd };
+};
