@@ -93,38 +93,46 @@ export const syncOutstanding = async (sql: Sql, env: Partial<Env>, limit = 20, f
   return done;
 };
 
+/** Airtable admite 10 filas por petición. */
+const LEADS_PER_REQUEST = 10;
+/** Tope por ejecución: Cloudflare limita las llamadas salientes (50 en el plan gratis) y cada tanda usa 2. */
+const LEADS_PER_RUN = 200;
+
 /**
- * Copia a "Interesados" quienes pidieron un recurso gratis y aún no se copiaron.
- * Van de 10 en 10 (máximo de Airtable por petición) para gastar pocas llamadas.
+ * Copia a "Interesados" a todos los que pidieron un recurso gratis y aún no se copiaron.
+ * Si una tanda falla, las anteriores quedan marcadas y el resto se reintenta después.
  */
 export const syncLeads = async (sql: Sql, env: Partial<Env>, fetchFn: Fetch = fetch) => {
   if (!airtableEnabled(env)) return 0;
+  let done = 0;
   try {
     const rows = await sql`
       select id, nombre, correo, celular, recurso, utm,
         to_char(creado_en at time zone 'America/Lima', 'YYYY-MM-DD HH24:MI') as creado
-      from leads_recursos where airtable_sincronizado_en is null order by id limit 10`;
-    if (!rows.length) return 0;
-    const records = rows.map((r: any) => ({
-      fields: Object.fromEntries(
-        Object.entries({
-          ID: String(r.id),
-          Nombre: r.nombre,
-          Correo: r.correo,
-          Celular: r.celular,
-          Recurso: r.recurso,
-          "UTM source": r.utm?.utm_source,
-          "UTM medium": r.utm?.utm_medium,
-          "UTM campaign": r.utm?.utm_campaign,
-          "Fecha de registro": r.creado,
-        }).filter(([, value]) => value),
-      ),
-    }));
-    await upsert(env, AIRTABLE_TABLES.leads, records, fetchFn);
-    for (const r of rows) await sql`update leads_recursos set airtable_sincronizado_en = now() where id = ${r.id}`;
-    return rows.length;
+      from leads_recursos where airtable_sincronizado_en is null order by id limit ${LEADS_PER_RUN}`;
+    for (let i = 0; i < rows.length; i += LEADS_PER_REQUEST) {
+      const batch = rows.slice(i, i + LEADS_PER_REQUEST);
+      const records = batch.map((r: any) => ({
+        fields: Object.fromEntries(
+          Object.entries({
+            ID: String(r.id),
+            Nombre: r.nombre,
+            Correo: r.correo,
+            Celular: r.celular,
+            Recurso: r.recurso,
+            "UTM source": r.utm?.utm_source,
+            "UTM medium": r.utm?.utm_medium,
+            "UTM campaign": r.utm?.utm_campaign,
+            "Fecha de registro": r.creado,
+          }).filter(([, value]) => value),
+        ),
+      }));
+      await upsert(env, AIRTABLE_TABLES.leads, records, fetchFn);
+      await sql`update leads_recursos set airtable_sincronizado_en = now() where id = any(${batch.map((r: any) => r.id)})`;
+      done += batch.length;
+    }
   } catch (error) {
     console.error("airtable: interesados pendientes de reintento", (error as Error).message.slice(0, 250));
-    return 0;
   }
+  return done;
 };
