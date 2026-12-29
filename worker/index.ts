@@ -6,6 +6,7 @@ import { syncLeads, syncOutstanding } from "./airtable";
 import { handleCountdown } from "./contador";
 import { sendOutstandingWelcomes } from "./email";
 import { airtableEnabled, emailEnabled, json, type Env, type Sql } from "./env";
+import { syncContacts } from "./resend-contactos";
 import { handleEnrollment } from "./inscripciones";
 import { handleLead } from "./leads";
 import { handlePrice } from "./price";
@@ -45,6 +46,7 @@ export default {
     if (!sql) return;
     ctx.waitUntil(syncOutstanding(sql, env));
     ctx.waitUntil(syncLeads(sql, env));
+    ctx.waitUntil(syncContacts(sql, env));
     ctx.waitUntil(sendOutstandingWelcomes(sql, env));
   },
 };
