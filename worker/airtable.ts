@@ -14,7 +14,18 @@ const upsert = async (env: Partial<Env>, table: string, records: { fields: Recor
     body: JSON.stringify({ performUpsert: { fieldsToMergeOn: ["ID"] }, typecast: true, records }),
     signal: AbortSignal.timeout(10_000),
   });
-  if (!response.ok) throw new Error(`airtable ${table}: HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`airtable ${table}: HTTP ${response.status} ${await errorDetail(response)}`);
+};
+
+/** Motivo que da Airtable (p. ej. qué columna rechaza), sin correos ni teléfonos para no dejarlos en los registros. */
+const errorDetail = async (response: Response) => {
+  try {
+    const { error } = (await response.json()) as { error?: string | { type?: string; message?: string } };
+    const text = typeof error === "string" ? error : `${error?.type ?? ""} ${error?.message ?? ""}`;
+    return text.replace(/\S+@\S+/g, "[correo]").replace(/\+?\d{6,}/g, "[número]");
+  } catch {
+    return "";
+  }
 };
 
 const toFields = (r: any) => {
@@ -64,7 +75,7 @@ export const syncInscription = async (sql: Sql, env: Partial<Env>, id: string, f
     await sql`update inscripciones set airtable_sincronizado_en = now() where id = ${id} and actualizado_en::text = ${row.version}`;
     return true;
   } catch (error) {
-    console.error("airtable: pendiente de reintento", id, (error as Error).message.slice(0, 120));
+    console.error("airtable: pendiente de reintento", id, (error as Error).message.slice(0, 250));
     return false;
   }
 };
@@ -113,7 +124,7 @@ export const syncLeads = async (sql: Sql, env: Partial<Env>, fetchFn: Fetch = fe
     for (const r of rows) await sql`update leads_recursos set airtable_sincronizado_en = now() where id = ${r.id}`;
     return rows.length;
   } catch (error) {
-    console.error("airtable: interesados pendientes de reintento", (error as Error).message.slice(0, 120));
+    console.error("airtable: interesados pendientes de reintento", (error as Error).message.slice(0, 250));
     return 0;
   }
 };
