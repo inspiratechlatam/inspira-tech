@@ -6,6 +6,7 @@ import { z } from "zod";
 import { syncLeads } from "./airtable";
 import { airtableEnabled, json, type Env, type Sql } from "./env";
 import type { Fetch } from "./mercadopago";
+import { syncContacts } from "./resend-contactos";
 import { verifyTurnstile } from "./turnstile";
 
 const MAX_BODY_BYTES = 4_000;
@@ -69,5 +70,6 @@ export const handleLead = async (request: Request, sql: Sql | null, options: Opt
     return json({ ok: false, reason: "error" }, 500);
   }
   if (airtableEnabled(env)) defer(syncLeads(sql, env, fetchFn));
+  defer(syncContacts(sql, env, fetchFn));
   return json({ ok: true });
 };

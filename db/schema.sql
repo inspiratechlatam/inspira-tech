@@ -99,3 +99,6 @@ create table if not exists leads_recursos (
 
 -- Copia de los interesados a Airtable (tabla "Interesados").
 alter table leads_recursos add column if not exists airtable_sincronizado_en timestamptz;
+
+-- Cuándo se agregó la persona a los contactos de Resend (campañas de correo).
+alter table leads_recursos add column if not exists resend_sincronizado_en timestamptz;

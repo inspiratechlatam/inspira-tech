@@ -13,7 +13,7 @@ export type Env = {
   AIRTABLE_BASE_ID?: string;
   /** Cloudflare Turnstile (anti-spam). Opcional. */
   TURNSTILE_SECRET_KEY?: string;
-  /** Resend. El correo de bienvenida se activa solo si está. */
+  /** Resend. Activa el correo de bienvenida y la copia de interesados a contactos (esta pide "Full access"). */
   RESEND_API_KEY?: string;
   /** Solo para probar el cobro: a estos correos (separados por coma) se les cobra TEST_PRICE. Borrar después. */
   TEST_EMAIL?: string;
