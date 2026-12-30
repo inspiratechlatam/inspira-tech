@@ -4,15 +4,12 @@ import { getEnrollCta } from "@/config/program";
 import { track } from "@/lib/analytics";
 
 type EnrollButtonProps = {
-  /** Dónde está el botón (para medir): "hero", "navbar", "navbar_movil", "cta_final"... */
   location: string;
   className?: string;
-  /** Usa el texto corto (para la barra de navegación). */
   short?: boolean;
   onClick?: () => void;
 };
 
-/** Botón único de inscripción: el texto y el destino salen de src/config/program.ts */
 const EnrollButton = ({ location, className, short = false, onClick }: EnrollButtonProps) => {
   const cta = getEnrollCta();
   const text = short ? cta.shortLabel : cta.label;

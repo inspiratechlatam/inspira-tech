@@ -1,7 +1,3 @@
-/**
- * Recurso 1: "5 proyectos que puedes construir con Claude para tu portafolio tech".
- * La fecha de inicio y las semanas salen de src/config/program.ts.
- */
 import { LEGACY_FORM_URL, firstClassLabel, program } from "./program";
 import type { Block, Recurso } from "./recursos";
 
@@ -15,7 +11,6 @@ const inicio = firstClassLabel().toLowerCase();
 const semanas = program.sessions;
 
 const content: Block[] = [
-  // ======================= INTRO =======================
   { t: "h2", text: "Antes de empezar: la idea que cambia todo" },
   {
     t: "p",
@@ -40,7 +35,6 @@ const content: Block[] = [
     `Si quieres aprender a construir proyectos como estos con IA, de forma ordenada y a fondo, en Inspira Tech tenemos un programa de ${semanas} semanas con clases para hacer un proyecto digital con IA. Convocatoria abierta.`,
   ),
 
-  // ======================= FLUJO =======================
   { t: "h2", text: "Flujo" },
   {
     t: "list",
@@ -57,7 +51,6 @@ const content: Block[] = [
     ],
   },
 
-  // ======================= CÓMO SE CONECTAN LAS PIEZAS =======================
   { t: "h2", text: "Cómo se conectan las piezas (lo que se repite en todos los proyectos)" },
   {
     t: "p",
@@ -92,7 +85,6 @@ Genera también el archivo .env.example (sin valores) y explícame cómo cargar 
 Si no estás seguro de dónde está algo en el panel actual de una herramienta, dímelo en vez de inventarlo.`,
   ),
 
-  // ======================= PROMPTS BASE =======================
   { t: "h2", text: "3 prompts que sirven para todos los proyectos" },
   prompt(
     "Prompt 0: reglas de trabajo (pégalo primero, siempre)",
@@ -128,7 +120,6 @@ No reescribas lo que ya funciona.`,
     "Estos prompts son la base. Aprender a escribir tus propios prompts y a decidir qué construir es justo lo que trabajamos en las clases de Inspira Tech.",
   ),
 
-  // ======================= PROYECTO 1 =======================
   { t: "project", n: 1, title: "CRM de postulaciones", solves: "ordenar tu búsqueda de trabajo en un solo lugar." },
   { t: "mockup", kind: "crm", caption: "Así podría verse tu tablero: cada postulación en su columna" },
   {
@@ -246,7 +237,6 @@ Prueba con 3 links de portales distintos y dime cuáles fallaron y por qué.`,
     `En Inspira Tech aprendes a construir proyectos como este de principio a fin con IA, con un programa de ${semanas} semanas.`,
   ),
 
-  // ======================= PROYECTO 2 =======================
   { t: "project", n: 2, title: "Lector de boletas", solves: "subes una foto y tu gasto queda registrado." },
   { t: "mockup", kind: "boletas", caption: "De una foto a un gasto registrado: tú confirmas lo que la IA leyó" },
   {
@@ -365,7 +355,6 @@ Prueba: poner presupuesto de 100 en una categoría y registrar gastos hasta cruz
     "**Evidencia para tu portafolio:** foto de una boleta real al lado de la pantalla donde la IA ya la leyó, y una captura del resumen del mes con la alerta de presupuesto.",
   ),
 
-  // ======================= PROYECTO 3 =======================
   {
     t: "project",
     n: 3,
@@ -500,7 +489,6 @@ Prueba: genera un quiz y verifica a mano que las 5 respuestas correctas realment
     "Si quieres aprenderlo en clases, con un calendario claro para terminar tu proyecto, abrimos convocatoria en Inspira Tech.",
   ),
 
-  // ======================= PROYECTO 4 =======================
   {
     t: "project",
     n: 4,
@@ -638,7 +626,6 @@ Prueba con 5 convocatorias que yo ya sé si me aplican y compara.`,
     "**Evidencia para tu portafolio:** captura del panel con convocatorias reales y puntaje, y una captura del correo diario que te llega.",
   ),
 
-  // ======================= PROYECTO 5 =======================
   {
     t: "project",
     n: 5,
@@ -775,7 +762,6 @@ Prueba: cambiar el estado de un pedido de ida y vuelta y comprobar que llega un 
     `Un programa con fecha de inicio y calendario de ${semanas} semanas ayuda a que no se quede para después.`,
   ),
 
-  // ======================= DESPUÉS DE CONSTRUIRLO =======================
   { t: "h2", text: "Después de construirlo: 5 cosas que hacen que un proyecto cuente en tu portafolio" },
 
   { t: "h3", text: "1. Deja que Claude te explique cómo conectar cada parte del stack, paso a paso" },
@@ -875,7 +861,6 @@ Al final, hazme 5 preguntas de entrevista sobre mi proyecto y corrígeme mis res
     "En Inspira Tech terminas un proyecto digital hecho con IA que puedes mostrar, con clases, calendario y acompañamiento.",
   ),
 
-  // ======================= CIERRE =======================
   { t: "h2", text: "Recap" },
   {
     t: "list",

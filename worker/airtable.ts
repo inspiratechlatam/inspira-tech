@@ -1,8 +1,3 @@
-/**
- * Copia de las inscripciones a Airtable (vista de trabajo del equipo). Neon es la fuente de verdad.
- * Pendientes: toda persona que envía el formulario. Pagados: solo quien pagó.
- * Si Airtable falla, la tarea programada lo vuelve a intentar.
- */
 import { AIRTABLE_TABLES } from "./config";
 import { airtableEnabled, type Env, type Sql } from "./env";
 import { errorText, logError, logEvent } from "./log";
@@ -18,7 +13,6 @@ const upsert = async (env: Partial<Env>, table: string, records: { fields: Recor
   if (!response.ok) throw new Error(`airtable ${table}: HTTP ${response.status} ${await errorDetail(response)}`);
 };
 
-/** Motivo que da Airtable (p. ej. qué columna rechaza), sin correos ni teléfonos para no dejarlos en los registros. */
 const errorDetail = async (response: Response) => {
   try {
     const { error } = (await response.json()) as { error?: string | { type?: string; message?: string } };
@@ -51,7 +45,6 @@ const toFields = (r: any) => {
     "Fecha de pago": r.pagado ?? "",
     Observación: r.observacion ?? "",
   };
-  // Airtable rechaza texto vacío en campos de fecha o número: se omite.
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== ""));
 };
 
@@ -71,7 +64,7 @@ export const syncInscription = async (sql: Sql, env: Partial<Env>, id: string, f
       await upsert(env, AIRTABLE_TABLES.pending, [{ fields }], fetchFn);
     } else {
       await upsert(env, AIRTABLE_TABLES.paid, [{ fields }], fetchFn);
-      await upsert(env, AIRTABLE_TABLES.pending, [{ fields }], fetchFn); // queda marcado como pagado
+      await upsert(env, AIRTABLE_TABLES.pending, [{ fields }], fetchFn);
     }
     await sql`update inscripciones set airtable_sincronizado_en = now() where id = ${id} and actualizado_en::text = ${row.version}`;
     logEvent("airtable_copiado", { inscripcion: id, estado: row.estado });
@@ -82,7 +75,6 @@ export const syncInscription = async (sql: Sql, env: Partial<Env>, id: string, f
   }
 };
 
-/** Reintenta lo que no se copió. Los pagados van primero. */
 export const syncOutstanding = async (sql: Sql, env: Partial<Env>, limit = 20, fetchFn: Fetch = fetch) => {
   if (!airtableEnabled(env)) return 0;
   const rows = await sql`
@@ -95,15 +87,9 @@ export const syncOutstanding = async (sql: Sql, env: Partial<Env>, limit = 20, f
   return done;
 };
 
-/** Airtable admite 10 filas por petición. */
 const LEADS_PER_REQUEST = 10;
-/** Tope por ejecución: Cloudflare limita las llamadas salientes (50 en el plan gratis) y cada tanda usa 2. */
 const LEADS_PER_RUN = 200;
 
-/**
- * Copia a "Interesados" a todos los que pidieron un recurso gratis y aún no se copiaron.
- * Si una tanda falla, las anteriores quedan marcadas y el resto se reintenta después.
- */
 export const syncLeads = async (sql: Sql, env: Partial<Env>, fetchFn: Fetch = fetch) => {
   if (!airtableEnabled(env)) return 0;
   let done = 0;

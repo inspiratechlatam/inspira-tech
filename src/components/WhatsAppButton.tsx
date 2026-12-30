@@ -3,7 +3,6 @@ import { MessageCircle } from "lucide-react";
 import { whatsapp } from "@/config/program";
 import { track } from "@/lib/analytics";
 
-/** Botón flotante de WhatsApp con mensaje prellenado. No se muestra si no hay número configurado. */
 const WhatsAppButton = () => {
   if (!whatsapp.number) return null;
   const href = `https://wa.me/${whatsapp.number}?text=${encodeURIComponent(whatsapp.message)}`;

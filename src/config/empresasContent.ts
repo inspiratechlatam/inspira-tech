@@ -1,7 +1,3 @@
-/**
- * Textos de la página /empresas (oculta) en español e inglés.
- * Español: trato de "usted", lenguaje simple y sin jerga. Sin nombres de clientes ni fuentes externas.
- */
 export type Lang = "es" | "en";
 
 type Plan = {

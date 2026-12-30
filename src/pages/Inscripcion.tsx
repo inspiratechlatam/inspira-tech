@@ -30,7 +30,6 @@ const DIAL_CODES = [
 
 const MIN_AGE = program.minAge;
 
-/** Fecha máxima que se puede elegir (hoy hace MIN_AGE años), en formato AAAA-MM-DD. */
 const maxBirthDate = () => {
   const d = new Date();
   d.setFullYear(d.getFullYear() - MIN_AGE);
@@ -113,7 +112,6 @@ const Inscripcion = () => {
 
   const onSubmit = async (values: FormValues) => {
     setStatus("sending");
-    // Solo datos no personales hacia Mixpanel.
     track("Form Submitted", { form: "inscripcion", country: values.pais, source: values.fuente });
 
     const result = await submitEnrollment({
@@ -135,7 +133,6 @@ const Inscripcion = () => {
 
     if ("reason" in result) {
       setStatus(result.reason === "not_configured" ? "unavailable" : result.reason);
-      // Cada token de verificación sirve una sola vez.
       setAttempt((n) => n + 1);
       window.scrollTo({ top: 0 });
       return;
@@ -378,7 +375,6 @@ const Inscripcion = () => {
               {`Precio: S/${current.price}.`}{" "}
               El pago se hace en soles con Mercado Pago.
             </p>
-            {/* Campo trampa contra bots: oculto para las personas. */}
             <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
               <label htmlFor="website">No completes este campo</label>
               <input id="website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />

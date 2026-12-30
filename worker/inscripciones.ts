@@ -1,7 +1,3 @@
-/**
- * POST /api/inscripciones: valida los datos en el servidor, los guarda como "pendiente"
- * y, si el pago está activado, devuelve el enlace de Mercado Pago.
- */
 import { z } from "zod";
 import { COUNTRIES, MOTIVES, SOURCES, ageFrom } from "../src/config/enrollmentOptions";
 import { getEnrollmentPhase, getPriceTier, program } from "../src/config/program";
@@ -14,7 +10,6 @@ import { verifyTurnstile } from "./turnstile";
 
 const MAX_BODY_BYTES = 12_000;
 
-/** Fecha y hora actual en Perú, para calcular la edad igual que la ve la persona. */
 const nowInPeru = (now: Date) => new Date(now.toLocaleString("en-US", { timeZone: "America/Lima" }));
 
 const utmValue = z.string().max(100).optional();
@@ -39,36 +34,29 @@ const schema = z.object({
       utm_term: utmValue,
     })
     .default({}),
-  /** Campo trampa: las personas no lo ven; si llega lleno, es un bot. */
   website: z.string().max(200).optional(),
   turnstileToken: z.string().max(2048).optional(),
-  /** Solo para el antifraude de Mercado Pago: no se guarda ni se registra. */
   dni: z.string().regex(/^[0-9]{8}$/).optional(),
-  /** Device ID de Mercado Pago (antifraude). Viaja como cabecera; si llega con otro formato se ignora. */
   deviceId: z.string().max(1000).regex(/^[\x21-\x7e]+$/).optional().catch(undefined),
 });
 
 type Options = {
   env?: Partial<Env>;
   now?: Date;
-  /** Tareas que siguen después de responder (copia a Airtable). */
   defer?: (task: Promise<unknown>) => void;
   fetchFn?: Fetch;
 };
 
-/** Responde que no se pudo continuar y deja registrado el motivo. */
 const reject = (reason: string, status: number, { fields, inscripcion }: { fields?: string[]; inscripcion?: string } = {}) => {
   logEvent("formulario_rechazado", { motivo: reason, http: status, campos: fields, inscripcion });
   return json({ ok: false, reason, ...(fields ? { fields } : {}) }, status);
 };
 
-/** El Device ID tal como llegó del navegador, aunque su formato no sirva y no se envíe a Mercado Pago. */
 const receivedDeviceId = (body: unknown) => {
   const value = (body as { deviceId?: unknown }).deviceId;
   return typeof value === "string" && value ? value.slice(0, 1000) : null;
 };
 
-/** Primera inscripción y compras anteriores de ese correo, en cualquier cohorte. Nunca impide el cobro. */
 const buyerHistory = async (sql: Sql, id: string, correo: string): Promise<BuyerHistory | undefined> => {
   try {
     const [row] = await sql`
@@ -86,7 +74,6 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
 
   if (request.method !== "POST") return reject("method_not_allowed", 405);
 
-  // Solo se aceptan envíos hechos desde la propia web.
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return reject("forbidden", 403);
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
@@ -134,8 +121,6 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
   let id: string | null = null;
   let rows: { id: unknown; nueva?: boolean }[] = [];
   try {
-    // Si la persona vuelve a enviar el formulario, se actualiza su registro pendiente.
-    // Un registro pagado, becado, rechazado o reembolsado nunca se sobrescribe desde la web.
     rows = await sql`
       insert into inscripciones
         (cohorte, nombre, apellidos, correo, celular, pais, fecha_nacimiento, motivos, fuente, utm, acepto_terminos_en)
@@ -158,12 +143,10 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
     `;
     id = rows[0] ? String(rows[0].id) : null;
   } catch (error) {
-    // Sin datos personales en los registros del servidor.
     logError("inscripcion_no_guardada", { codigo: (error as { code?: string })?.code ?? "desconocido" });
     return json({ ok: false, reason: "error" }, 500);
   }
 
-  // Sin id: ese correo ya tiene un registro que la web no puede modificar (pagado, becado, etc.).
   const isTest = isTestEmail(env, data.correo);
   if (id) {
     logEvent("inscripcion_guardada", {
@@ -188,10 +171,8 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
 
   if (!paymentsEnabled(env)) {
     syncLater();
-    // Misma respuesta si el correo ya existía: no revelamos quién está inscrito.
     return json({ ok: true });
   }
-  // Ese correo ya tiene un registro que no admite un nuevo cobro desde la web.
   if (!id) return reject("contact", 409);
 
   try {
@@ -200,7 +181,6 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
       from reservar_cupo(${id}, ${EARLY_BIRD_SLOTS}, ${RESERVATION_MINUTES}, ${getPriceTier(now).pen},
         ${getPriceTier(now).pen}, ${CURRENCY})`;
     if (!slot) return reject("contact", 409, { inscripcion: id });
-    // Prueba con pago real: importe reducido y sin ocupar un cupo early bird.
     if (isTest) {
       slot.o_precio_tipo = "regular";
       slot.o_monto = TEST_PRICE;
@@ -226,13 +206,11 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
       },
       fetchFn,
     );
-    // La columna se llama mp_preference_id por historia: ahora guarda el ID de la orden de Mercado Pago.
     await sql`update inscripciones set mp_preference_id = ${order.id}, actualizado_en = now() where id = ${id}`;
     syncLater();
     return json({ ok: true, checkoutUrl: order.checkoutUrl });
   } catch (error) {
     logError("cobro_no_iniciado", { inscripcion: id, error: errorText(error) });
-    // Sin cobro creado, el cupo apartado se libera de inmediato.
     await sql`update inscripciones set reserva_vence_en = null where id = ${id} and estado = 'pendiente'`.catch(() => {});
     syncLater();
     return json({ ok: false, reason: "payment_error" }, 502);

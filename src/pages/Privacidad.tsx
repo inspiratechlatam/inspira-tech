@@ -2,7 +2,6 @@ import React from "react";
 import LegalPage from "@/components/LegalPage";
 import { CONTACT_EMAIL } from "@/config/program";
 
-// BORRADOR BASE: debe ser revisado por la persona responsable de lo legal antes de publicarse.
 const Privacidad = () => (
   <LegalPage title="Política de privacidad" updated="diciembre de 2026">
     <p>

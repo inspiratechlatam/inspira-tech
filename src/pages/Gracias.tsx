@@ -4,10 +4,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { CONTACT_EMAIL, firstClassLabel } from "@/config/program";
 
-/**
- * Página de retorno del pago. Mercado Pago (Checkout Pro) vuelve aquí con
- * ?estado=ok | pendiente | error. Es solo informativa: el pago se confirma en el servidor.
- */
 const Gracias = () => {
   const [params] = useSearchParams();
   const estado = params.get("estado") ?? "ok";

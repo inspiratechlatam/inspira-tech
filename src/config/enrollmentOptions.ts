@@ -1,8 +1,3 @@
-/**
- * Opciones y reglas del formulario de inscripción.
- * Las usan el navegador (src/pages/Inscripcion.tsx) y el servidor (worker/), para validar lo mismo.
- */
-
 export const COUNTRIES = ["Perú", "Argentina", "Bolivia", "Brasil", "Chile", "Colombia", "Ecuador", "México", "Otro"] as const;
 
 export const MOTIVES = [
@@ -24,7 +19,6 @@ export const SOURCES = [
   "Otro",
 ] as const;
 
-/** Edad cumplida en `today` a partir de una fecha AAAA-MM-DD (NaN si la fecha no existe). */
 export const ageFrom = (iso: string, today: Date = new Date()) => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!match) return NaN;

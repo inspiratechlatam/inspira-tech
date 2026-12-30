@@ -34,7 +34,6 @@ const App = () => (
           <Route path="/empresas" element={<Empresas />} />
           <Route path="/recursos" element={<Recursos />} />
           <Route path="/recursos/:id" element={<RecursoDetalle />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
         <ConsentBanner />

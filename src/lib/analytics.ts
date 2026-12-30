@@ -1,18 +1,6 @@
-/**
- * Único punto de medición (Mixpanel).
- * - No hace nada si falta VITE_MIXPANEL_TOKEN.
- * - No hace nada hasta que la persona acepta las cookies.
- * - No envía datos personales (nombre, correo, celular).
- * Los componentes solo llaman a `track(...)`.
- */
 import mixpanel from "mixpanel-browser";
 
-/**
- * Token de proyecto de Mixpanel (Project Settings > Project Token). Es público: va en el navegador.
- * Se lee de la variable VITE_MIXPANEL_TOKEN o, si no existe, de esta constante.
- */
 const MIXPANEL_PUBLIC_TOKEN = "59bbbbd8fd986a0d21c0a5322a43d7d8";
-/** Solo si el proyecto de Mixpanel está en la región de la UE: "https://api-eu.mixpanel.com" */
 const MIXPANEL_API_HOST = "";
 
 const TOKEN = (import.meta.env.VITE_MIXPANEL_TOKEN as string | undefined) || MIXPANEL_PUBLIC_TOKEN || undefined;
@@ -39,9 +27,7 @@ export const getConsent = (): Consent => {
 export const setConsent = (value: Exclude<Consent, null>) => {
   try {
     localStorage.setItem(CONSENT_KEY, value);
-  } catch {
-    /* sin almacenamiento: se pregunta de nuevo la próxima vez */
-  }
+  } catch {}
   if (value === "granted") {
     if (initialized) mixpanel.opt_in_tracking();
     else initAnalytics();
@@ -50,18 +36,14 @@ export const setConsent = (value: Exclude<Consent, null>) => {
   }
 };
 
-/** Vuelve a preguntar (enlace "Configurar cookies" del pie de página). */
 export const resetConsent = () => {
   try {
     localStorage.removeItem(CONSENT_KEY);
-  } catch {
-    /* noop */
-  }
+  } catch {}
   if (initialized) mixpanel.opt_out_tracking();
   window.dispatchEvent(new Event("inspira:reset-consent"));
 };
 
-/** UTM de la visita (se guardan en la sesión; sirven también para el formulario). */
 export const captureUtm = (): Record<string, string> => {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -91,7 +73,7 @@ export const getUtm = (): Record<string, string> => {
 export const initAnalytics = () => {
   if (initialized || !TOKEN || getConsent() !== "granted") return;
   mixpanel.init(TOKEN, {
-    autocapture: false, // solo medimos los eventos que definimos nosotros
+    autocapture: false,
     track_pageview: false,
     record_sessions_percent: 0,
     persistence: "localStorage",
@@ -107,7 +89,5 @@ export const track = (event: string, props: EventProps = {}) => {
   if (!initialized) return;
   try {
     mixpanel.track(event, props);
-  } catch {
-    /* medir nunca debe romper la página */
-  }
+  } catch {}
 };

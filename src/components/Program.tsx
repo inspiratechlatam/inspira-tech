@@ -30,8 +30,6 @@ const programFeatures = [
   },
 ];
 
-// Las 3 primeras ocupan 2 de 6 columnas y las 2 últimas 3 de 6: la fila siempre queda completa.
-// En tablet (2 columnas) la última tarjeta ocupa todo el ancho para no quedar sola a un lado.
 const spanClass = (index: number) =>
   index < 3 ? "lg:col-span-2" : index === 4 ? "sm:col-span-2 lg:col-span-3" : "lg:col-span-3";
 

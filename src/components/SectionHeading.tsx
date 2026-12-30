@@ -5,12 +5,10 @@ type SectionHeadingProps = {
   eyebrow?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
-  /** "light" para fondos oscuros */
   tone?: "dark" | "light";
   className?: string;
 };
 
-/** Encabezado de sección: etiqueta pequeña + título + subtítulo. */
 const SectionHeading = ({ eyebrow, title, subtitle, tone = "dark", className }: SectionHeadingProps) => (
   <div className={cn("mx-auto mb-10 max-w-3xl text-center", className)}>
     {eyebrow && (

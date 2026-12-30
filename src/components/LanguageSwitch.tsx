@@ -9,7 +9,6 @@ type Props = {
   className?: string;
 };
 
-/** Selector ES | EN para la barra superior. */
 const LanguageSwitch = ({ lang, onChange, className }: Props) => (
   <div className={cn("flex items-center gap-1", className)} role="group" aria-label="Idioma / Language">
     {(["es", "en"] as Lang[]).map((l) => (

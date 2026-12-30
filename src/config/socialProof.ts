@@ -1,18 +1,5 @@
-/**
- * Prueba social de la landing.
- * Agrega aquí los enlaces y aparecerán solos en la sección "Testimonios".
- * Mientras estén vacíos, solo se muestran los testimonios escritos.
- */
+export const instagramPosts: string[] = [];
 
-/** Enlaces a publicaciones de Instagram, ej. "https://www.instagram.com/p/XXXXXXXXXXX/" o ".../reel/XXXXXXXXXXX/" */
-export const instagramPosts: string[] = [
-  // Ocultas por ahora (la comunidad muestra solo fotos). Para volver a mostrarlas, descomenta:
-  // "https://www.instagram.com/p/DZTzjN3nGUv/",
-  // "https://www.instagram.com/p/DXiqP1wjSiW/",
-  // "https://www.instagram.com/reel/Dcv4BhKymn1/",
-];
-
-/** Fotos de la comunidad para la galería deslizable (están en public/images/comunidad). */
 export const communityPhotos = [
   { src: "/images/comunidad/encuentro-1.webp", alt: "Encuentro presencial de la comunidad Inspira Tech" },
   { src: "/images/comunidad/scale-challenge.webp", alt: "Equipo de Inspira Tech en el Scale Challenge de la Universidad del Pacífico" },
@@ -21,27 +8,17 @@ export const communityPhotos = [
   { src: "/images/comunidad/encuentro-4.webp", alt: "Conversación durante un meetup de la comunidad" },
 ];
 
-/** Publicaciones de LinkedIn (video) que se muestran incrustadas. Se usa el enlace de la publicación. */
-export const linkedinPosts: string[] = [
-  // Oculto por ahora. Para volver a mostrar el video, descomenta:
-  // "https://www.linkedin.com/feed/update/urn:li:activity:7491553768828919808/",
-];
+export const linkedinPosts: string[] = [];
 
-/** Enlaces a videos de YouTube con testimonios, ej. "https://www.youtube.com/watch?v=XXXXXXXXXXX" */
 export const videoTestimonials: string[] = [];
 
 export const writtenTestimonials: {
-  /** Cita textual de la persona. */
   quote?: string;
-  /** Descripción del proyecto (cuando no hay cita textual). */
   description?: string;
   author: string;
   cohort: string;
-  /** Qué creó (etiqueta corta). */
   product?: string;
-  /** Foto de la persona (si no hay, se muestran sus iniciales). */
   avatar?: string;
-  /** Imagen del producto que construyó. */
   productImage?: string;
   productImageAlt?: string;
 }[] = [
@@ -104,7 +81,6 @@ export const writtenTestimonials: {
   },
 ];
 
-/** Devuelve la URL de inserción de Instagram, o null si el enlace no es válido. */
 export const instagramEmbedUrl = (link: string): string | null => {
   try {
     const url = new URL(link);
@@ -116,7 +92,6 @@ export const instagramEmbedUrl = (link: string): string | null => {
   }
 };
 
-/** Devuelve la URL de inserción de LinkedIn, o null si el enlace no es válido. */
 export const linkedinEmbedUrl = (link: string): string | null => {
   try {
     const url = new URL(link);
@@ -128,7 +103,6 @@ export const linkedinEmbedUrl = (link: string): string | null => {
   }
 };
 
-/** Devuelve la URL de inserción de YouTube (sin cookies), o null si el enlace no es válido. */
 export const youtubeEmbedUrl = (link: string): string | null => {
   try {
     const url = new URL(link);

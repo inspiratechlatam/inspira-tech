@@ -1,6 +1,3 @@
--- Inscripciones de Inspira Tech (Neon / Postgres).
--- Cómo aplicarlo: Neon > SQL Editor > pegar todo > Run. Se puede ejecutar más de una vez.
-
 create table if not exists inscripciones (
   id                 bigint generated always as identity primary key,
   cohorte            text        not null,
@@ -21,7 +18,6 @@ create table if not exists inscripciones (
   referido_por       text,
   codigo             text,
 
-  -- Pago (fase 3)
   monto              numeric(10, 2),
   moneda             text,
   mp_preference_id   text,
@@ -34,21 +30,17 @@ create table if not exists inscripciones (
   actualizado_en     timestamptz not null default now(),
   pagado_en          timestamptz,
 
-  -- Una sola inscripción por correo en cada cohorte.
   unique (cohorte, correo)
 );
 
 create index if not exists inscripciones_estado_idx on inscripciones (cohorte, estado);
 
--- ---------- Fase 3: pago, cupos early bird y sincronización con Airtable ----------
 alter table inscripciones add column if not exists precio_tipo text check (precio_tipo in ('early_bird', 'regular'));
 alter table inscripciones add column if not exists reserva_vence_en timestamptz;
 alter table inscripciones add column if not exists pago_duplicado_id text;
 alter table inscripciones add column if not exists observacion text;
 alter table inscripciones add column if not exists airtable_sincronizado_en timestamptz;
 
--- Aparta el precio para una inscripción pendiente. El candado por cohorte evita que dos personas
--- tomen a la vez el último cupo early bird. Un cupo está ocupado si está pagado o apartado sin vencer.
 create or replace function reservar_cupo(
   p_id bigint, p_cupos int, p_minutos int, p_early numeric, p_regular numeric, p_moneda text
 ) returns table (o_precio_tipo text, o_monto numeric, o_vence timestamptz)
@@ -84,7 +76,6 @@ begin
 end;
 $$;
 
--- Personas que dejan su correo para recibir un recurso gratuito (página /recursos).
 create table if not exists leads_recursos (
   id          bigint generated always as identity primary key,
   correo      text        not null,
@@ -97,8 +88,6 @@ create table if not exists leads_recursos (
   unique (recurso, correo)
 );
 
--- Copia de los interesados a Airtable (tabla "Interesados").
 alter table leads_recursos add column if not exists airtable_sincronizado_en timestamptz;
 
--- Cuándo se agregó la persona a los contactos de Resend (campañas de correo).
 alter table leads_recursos add column if not exists resend_sincronizado_en timestamptz;

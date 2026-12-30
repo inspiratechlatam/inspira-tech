@@ -63,7 +63,6 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				// InspiraTech brand colors
 				inspira: {
 					darkBlue: "#040535",
 					blue: "#0f3994",

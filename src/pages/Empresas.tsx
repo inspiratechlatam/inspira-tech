@@ -9,11 +9,6 @@ import { CONTACT_EMAIL } from "@/config/program";
 import { content, type Lang } from "@/config/empresasContent";
 import { track } from "@/lib/analytics";
 
-/**
- * Página para empresas e instituciones. Está oculta: no aparece en el menú
- * y se pide a los buscadores que no la indexen. Se comparte solo por link.
- */
-
 const initialLang = (): Lang => {
   const q = new URLSearchParams(window.location.search).get("lang");
   if (q === "en" || q === "es") return q;
@@ -55,7 +50,6 @@ const Empresas = () => {
     };
   }, [t.docTitle]);
 
-  // ---- Calculadora ----
   const [people, setPeople] = useState(26);
   const [hoursPerWeek, setHoursPerWeek] = useState(2);
   const [costPerHour, setCostPerHour] = useState(30);
@@ -64,7 +58,6 @@ const Empresas = () => {
   const fte = useMemo(() => (monthly / 160).toFixed(1), [monthly]);
   const fmt = (n: number) => n.toLocaleString(lang === "en" ? "en-US" : "es-PE");
 
-  // ---- Formulario ----
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(false);
   const submit = (e: React.FormEvent<HTMLFormElement>) => {
@@ -96,7 +89,6 @@ const Empresas = () => {
     <div className="min-h-screen">
       <Navbar language={{ lang, onChange: setLang }} />
 
-      {/* 1. Hero */}
       <section className="bg-gradient-to-br from-[#040535] to-[#4740ff] px-4 pb-14 pt-28 md:pb-16 md:pt-36">
         <div className="container mx-auto max-w-4xl text-center">
           <span className="inline-block rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-inspira-turquoise ring-1 ring-white/20">
@@ -110,7 +102,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 2. Barra de confianza */}
       <section className="bg-gray-50 px-4 py-10">
         <div className="container mx-auto max-w-5xl">
           <div className="grid gap-6 text-center sm:grid-cols-3">
@@ -124,7 +115,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 3. Por qué ahora */}
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-6xl">
           <SectionHeading title={t.why.title} subtitle={t.why.subtitle} />
@@ -139,7 +129,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 4. Antes y después */}
       <section className="bg-gray-50 px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-5xl">
           <SectionHeading eyebrow={t.beforeAfter.eyebrow} title={t.beforeAfter.title} subtitle={t.beforeAfter.subtitle} />
@@ -173,7 +162,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 5. Casos por área */}
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-4xl">
           <SectionHeading title={t.areas.title} subtitle={t.areas.subtitle} />
@@ -220,7 +208,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 6. Metodología */}
       <section className="bg-gray-50 px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-6xl">
           <SectionHeading title={t.method.title} />
@@ -238,7 +225,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 7. Caso de éxito (sin testimonio hasta tener uno aprobado) */}
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-6xl">
           <SectionHeading eyebrow={t.caseStudy.eyebrow} title={t.caseStudy.title} subtitle={t.caseStudy.subtitle} />
@@ -257,7 +243,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 8. Evidencia externa */}
       <section className="bg-gray-50 px-4 py-12 md:py-16">
         <div className="mx-auto max-w-4xl">
           <SectionHeading title={t.evidence.title} />
@@ -284,7 +269,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 9. Planes */}
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-6xl">
           <SectionHeading title={t.plans.title} subtitle={t.plans.subtitle} />
@@ -371,7 +355,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 10. Calculadora */}
       <section className="bg-gray-50 px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl">
           <SectionHeading title={t.calc.title} subtitle={t.calc.intro} />
@@ -445,7 +428,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 11. Quién lidera */}
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-5xl">
           <SectionHeading title={t.leader.title} />
@@ -482,7 +464,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 12. Preguntas frecuentes */}
       <section className="bg-gray-50 px-4 py-12 md:py-16">
         <div className="container mx-auto max-w-3xl">
           <SectionHeading title={t.faq.title} />
@@ -497,7 +478,6 @@ const Empresas = () => {
         </div>
       </section>
 
-      {/* 13. Llamado final y formulario */}
       <section id="diagnostico" className="scroll-mt-20 bg-gradient-to-br from-inspira-darkBlue to-[#0f3994] px-4 py-12 md:py-16">
         <div className="container mx-auto grid max-w-5xl items-start gap-10 lg:grid-cols-2">
           <div className="text-white">
@@ -552,7 +532,6 @@ const Empresas = () => {
 
       <Footer />
 
-      {/* Botón fijo en celular */}
       <div className="fixed inset-x-0 bottom-0 z-40 bg-white/95 p-3 shadow-[0_-4px_12px_rgba(0,0,0,0.1)] backdrop-blur md:hidden">
         <DiagnosticButton location="sticky_movil" label={t.navCta} className="w-full px-6 py-3" />
       </div>

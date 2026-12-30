@@ -1,4 +1,3 @@
-/** Verifica el anti-spam de Cloudflare Turnstile (solo si está configurado). */
 import { errorText, logError } from "./log";
 import type { Fetch } from "./mercadopago";
 
@@ -14,7 +13,6 @@ export const verifyTurnstile = async (secret: string, token: string, ip: string 
     });
     return ((await response.json()) as { success?: boolean }).success === true;
   } catch (error) {
-    // Falla del servicio, no de la persona: conviene distinguirlo de un captcha incorrecto.
     logError("captcha_sin_respuesta", { error: errorText(error) });
     return false;
   }

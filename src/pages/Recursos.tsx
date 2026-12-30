@@ -16,7 +16,6 @@ type Status = "idle" | "sending" | "done" | "error" | "unavailable" | "captcha";
 
 const unlockKey = (id: string) => `inspira_recurso_${id}`;
 
-/** Texto con **negrita** y \`código\`. */
 const Code = ({ text }: { text: string }) => (
   <>
     {text.split("`").map((part, i) =>
@@ -39,9 +38,7 @@ const PromptBox = ({ title, text, resource }: { title: string; text: string; res
       setCopied(true);
       track("Resource Prompt Copied", { resource, prompt: title.slice(0, 40) });
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* sin permiso para copiar: la persona puede seleccionar el texto */
-    }
+    } catch {}
   };
   return (
     <div className="overflow-hidden rounded-2xl bg-[#0b0d3d] shadow-sm ring-1 ring-inspira-darkBlue/20">
@@ -219,7 +216,6 @@ const PromoCard = ({ block, resource }: { block: Extract<Block, { t: "promo" }>;
   ];
   return (
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#040535] via-[#1b1a8a] to-[#4740ff] p-5 text-white shadow-lg sm:p-6 md:p-8">
-      {/* gráfico decorativo */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-inspira-turquoise/25 blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-inspira-green/20 blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute right-6 top-6 grid grid-cols-4 gap-2 opacity-40">
@@ -414,13 +410,10 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   const [attempt, setAttempt] = useState(0);
   const onToken = useCallback((t: string) => setToken(t), []);
 
-  // Quien ya dejó sus datos antes no tiene que volver a escribirlos (solo se guarda un marcador, sin datos personales).
   useEffect(() => {
     try {
       if (localStorage.getItem(unlockKey(recurso.id))) setStatus("done");
-    } catch {
-      /* sin acceso al almacenamiento */
-    }
+    } catch {}
   }, [recurso.id]);
 
   const unlocked = status === "done";
@@ -440,9 +433,7 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
       track("Resource Unlocked", { resource: recurso.id });
       try {
         localStorage.setItem(unlockKey(recurso.id), "1");
-      } catch {
-        /* sin acceso al almacenamiento */
-      }
+      } catch {}
       setStatus("done");
       return;
     }
@@ -483,7 +474,6 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
               <input type="tel" value={celular} onChange={(e) => setCelular(e.target.value)} autoComplete="tel-national" maxLength={20} placeholder="987654321" className={inputClass} />
             </div>
           </div>
-          {/* Campo trampa contra bots */}
           <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
           <label className="flex items-start gap-2 text-xs text-gray-600">
             <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} className="mt-0.5" />
@@ -606,7 +596,6 @@ const Recursos = () => {
         </div>
       </section>
 
-      {/* Reto viral: oculto hasta activar RETO_VIRAL_VISIBLE en src/config/recursos.ts */}
       {RETO_VIRAL_VISIBLE && (
         <section className="bg-white px-4 py-10 md:py-14">
           <div className="mx-auto max-w-4xl text-center">
