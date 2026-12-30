@@ -10,6 +10,13 @@ const INTEGRATOR_ID = "dev_2fc21729fa9511f1a4a062c6f0f8adc6";
 
 export type Fetch = typeof fetch;
 
+/** Lo que sabemos de la persona como cliente de la web; Mercado Pago lo usa en su antifraude. */
+export type BuyerHistory = {
+  /** Fecha ISO 8601 de su primera inscripción. */
+  registeredAt: string;
+  isFirstPurchase: boolean;
+};
+
 export type OrderInput = {
   inscripcionId: string;
   nombre: string;
@@ -24,6 +31,10 @@ export type OrderInput = {
   dni?: string;
   /** Identifica el dispositivo de quien paga; mejora la aprobación. */
   deviceId?: string;
+  /** Si no se pudo consultar, la orden se crea igual, sin estos datos. */
+  history?: BuyerHistory;
+  /** Correo de TEST_EMAIL: los datos del comprador se muestran completos en los registros. */
+  isTest?: boolean;
 };
 
 /** La API de Orders recibe los importes como texto con dos decimales. */
@@ -74,6 +85,17 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
         unit_price: money(input.monto),
       },
     ],
+    // Mercado Pago espera estos nombres con el punto incluido, no objetos anidados.
+    ...(input.history
+      ? {
+          additional_info: {
+            "payer.registration_date": input.history.registeredAt,
+            "payer.authentication_type": "WEB",
+            "payer.is_prime_user": false,
+            "payer.is_first_purchase_online": input.history.isFirstPurchase,
+          },
+        }
+      : {}),
     config: {
       online: {
         success_url: `${input.siteOrigin}/gracias?estado=ok`,
@@ -98,10 +120,12 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
     inscripcion: input.inscripcionId,
     monto: input.monto,
     precio_tipo: input.precioTipo,
+    prueba: Boolean(input.isTest),
     device_id: input.deviceId ?? null,
   };
-  // Lo que se le pide a Mercado Pago, para compararlo con su documentación.
-  logEvent("orden_solicitada", { ...trace, request: { method: "POST", url, headers: redact(headers), body: redact(body) } });
+  // Lo que se le pide a Mercado Pago, para compararlo con su documentación. El token se oculta siempre;
+  // los datos del comprador, salvo en una prueba propia.
+  logEvent("orden_solicitada", { ...trace, request: { method: "POST", url, headers: redact(headers), body: input.isTest ? body : redact(body) } });
 
   const startedAt = Date.now();
   const response = await fetchFn(url, {

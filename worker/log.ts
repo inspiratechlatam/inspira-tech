@@ -1,15 +1,17 @@
 /**
  * Registros del servidor (Cloudflare > Workers > inspira-tech > Observability).
- * Se imprime un objeto: Cloudflare lo guarda como una sola fila y permite filtrar por cada campo,
- * p. ej. inscripcion = "33" para ver el recorrido de una persona.
+ * Se imprime JSON: Cloudflare lo guarda como una sola fila y permite filtrar por cada campo,
+ * p. ej. inscripcion = "33" para ver el recorrido de una persona. Va como texto porque, al imprimir un
+ * objeto, la terminal local resume lo anidado como [Object].
  *
  * Los datos personales y los tokens nunca se imprimen: pasar antes por `redact` todo lo que venga
  * del formulario o de Mercado Pago. El DNI, además, se promete en el formulario que no se guarda.
+ * Única excepción: los correos de prueba (TEST_EMAIL), que son del propio equipo.
  */
 type Fields = Record<string, unknown>;
 
-export const logEvent = (evento: string, campos: Fields = {}) => console.log({ evento, ...campos });
-export const logError = (evento: string, campos: Fields = {}) => console.error({ evento, ...campos });
+export const logEvent = (evento: string, campos: Fields = {}) => console.log(JSON.stringify({ evento, ...campos }));
+export const logError = (evento: string, campos: Fields = {}) => console.error(JSON.stringify({ evento, ...campos }));
 
 /** Mensaje de un error, recortado para no llenar los registros. */
 export const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error)).slice(0, 250);

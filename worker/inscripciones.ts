@@ -9,7 +9,7 @@ import { syncInscription } from "./airtable";
 import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES, TEST_PRICE } from "./config";
 import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
 import { errorText, logError, logEvent, redact } from "./log";
-import { createOrder, type Fetch } from "./mercadopago";
+import { createOrder, type BuyerHistory, type Fetch } from "./mercadopago";
 import { verifyTurnstile } from "./turnstile";
 
 const MAX_BODY_BYTES = 12_000;
@@ -66,6 +66,19 @@ const reject = (reason: string, status: number, { fields, inscripcion }: { field
 const receivedDeviceId = (body: unknown) => {
   const value = (body as { deviceId?: unknown }).deviceId;
   return typeof value === "string" && value ? value.slice(0, 1000) : null;
+};
+
+/** Primera inscripción y compras anteriores de ese correo, en cualquier cohorte. Nunca impide el cobro. */
+const buyerHistory = async (sql: Sql, id: string, correo: string): Promise<BuyerHistory | undefined> => {
+  try {
+    const [row] = await sql`
+      select min(creado_en) as registrado, bool_or(pagado_en is not null) as ya_compro
+      from inscripciones where correo = ${correo}`;
+    return { registeredAt: new Date(row.registrado).toISOString(), isFirstPurchase: !row.ya_compro };
+  } catch (error) {
+    logError("historial_no_disponible", { inscripcion: id, error: errorText(error) });
+    return undefined;
+  }
 };
 
 export const handleEnrollment = async (request: Request, sql: Sql | null, options: Options = {}) => {
@@ -151,12 +164,14 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
   }
 
   // Sin id: ese correo ya tiene un registro que la web no puede modificar (pagado, becado, etc.).
+  const isTest = isTestEmail(env, data.correo);
   if (id) {
     logEvent("inscripcion_guardada", {
       inscripcion: id,
       nueva: rows[0].nueva,
       cohorte: program.cohort,
-      correo: redact(data.correo),
+      prueba: isTest,
+      correo: isTest ? data.correo : redact(data.correo),
       pais: data.pais,
       fuente: data.fuente,
       motivos: data.motivos,
@@ -186,7 +201,7 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
         ${getPriceTier(now).pen}, ${CURRENCY})`;
     if (!slot) return reject("contact", 409, { inscripcion: id });
     // Prueba con pago real: importe reducido y sin ocupar un cupo early bird.
-    if (isTestEmail(env, data.correo)) {
+    if (isTest) {
       slot.o_precio_tipo = "regular";
       slot.o_monto = TEST_PRICE;
       await sql`update inscripciones set precio_tipo = 'regular', monto = ${TEST_PRICE} where id = ${id}`;
@@ -202,6 +217,8 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
         celular: data.celular,
         dni: data.dni,
         deviceId: data.deviceId,
+        isTest,
+        history: await buyerHistory(sql, id, data.correo),
         precioTipo: slot.o_precio_tipo,
         monto: Number(slot.o_monto),
         expiresInMinutes: RESERVATION_MINUTES,
