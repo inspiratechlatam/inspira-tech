@@ -5,6 +5,7 @@
  */
 import { AIRTABLE_TABLES } from "./config";
 import { airtableEnabled, type Env, type Sql } from "./env";
+import { errorText, logError, logEvent } from "./log";
 import type { Fetch } from "./mercadopago";
 
 const upsert = async (env: Partial<Env>, table: string, records: { fields: Record<string, unknown> }[], fetchFn: Fetch) => {
@@ -73,9 +74,10 @@ export const syncInscription = async (sql: Sql, env: Partial<Env>, id: string, f
       await upsert(env, AIRTABLE_TABLES.pending, [{ fields }], fetchFn); // queda marcado como pagado
     }
     await sql`update inscripciones set airtable_sincronizado_en = now() where id = ${id} and actualizado_en::text = ${row.version}`;
+    logEvent("airtable_copiado", { inscripcion: id, estado: row.estado });
     return true;
   } catch (error) {
-    console.error("airtable: pendiente de reintento", id, (error as Error).message.slice(0, 250));
+    logError("airtable_fallido", { inscripcion: id, error: errorText(error) });
     return false;
   }
 };

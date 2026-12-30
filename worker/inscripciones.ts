@@ -8,6 +8,7 @@ import { getEnrollmentPhase, getPriceTier, program } from "../src/config/program
 import { syncInscription } from "./airtable";
 import { CURRENCY, EARLY_BIRD_SLOTS, RESERVATION_MINUTES, TEST_PRICE } from "./config";
 import { airtableEnabled, isTestEmail, json, paymentsEnabled, type Env, type Sql } from "./env";
+import { errorText, logError, logEvent, redact } from "./log";
 import { createOrder, type Fetch } from "./mercadopago";
 import { verifyTurnstile } from "./turnstile";
 
@@ -55,42 +56,57 @@ type Options = {
   fetchFn?: Fetch;
 };
 
+/** Responde que no se pudo continuar y deja registrado el motivo. */
+const reject = (reason: string, status: number, { fields, inscripcion }: { fields?: string[]; inscripcion?: string } = {}) => {
+  logEvent("formulario_rechazado", { motivo: reason, http: status, campos: fields, inscripcion });
+  return json({ ok: false, reason, ...(fields ? { fields } : {}) }, status);
+};
+
+/** El Device ID tal como llegó del navegador, aunque su formato no sirva y no se envíe a Mercado Pago. */
+const receivedDeviceId = (body: unknown) => {
+  const value = (body as { deviceId?: unknown }).deviceId;
+  return typeof value === "string" && value ? value.slice(0, 1000) : null;
+};
+
 export const handleEnrollment = async (request: Request, sql: Sql | null, options: Options = {}) => {
   const { env = {}, now = new Date(), defer = () => {}, fetchFn = fetch } = options;
 
-  if (request.method !== "POST") return json({ ok: false, reason: "method_not_allowed" }, 405);
+  if (request.method !== "POST") return reject("method_not_allowed", 405);
 
   // Solo se aceptan envíos hechos desde la propia web.
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) return json({ ok: false, reason: "forbidden" }, 403);
+  if (origin && origin !== new URL(request.url).origin) return reject("forbidden", 403);
   if (!request.headers.get("content-type")?.startsWith("application/json")) {
-    return json({ ok: false, reason: "invalid" }, 415);
+    return reject("invalid", 415);
   }
 
   const raw = await request.text();
-  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return json({ ok: false, reason: "invalid" }, 413);
+  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES) return reject("invalid", 413);
 
   let body: unknown;
   try {
     body = JSON.parse(raw);
   } catch {
-    return json({ ok: false, reason: "invalid" }, 400);
+    return reject("invalid", 400);
   }
 
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return json({ ok: false, reason: "invalid", fields: parsed.error.issues.map((i) => i.path.join(".")) }, 400);
+    return reject("invalid", 400, { fields: parsed.error.issues.map((i) => i.path.join(".")) });
   }
   const data = parsed.data;
 
   const age = ageFrom(data.fechaNacimiento, nowInPeru(now));
   if (Number.isNaN(age) || age < program.minAge || age > 100) {
-    return json({ ok: false, reason: "invalid", fields: ["fechaNacimiento"] }, 400);
+    return reject("invalid", 400, { fields: ["fechaNacimiento"] });
   }
 
-  if (data.website) return json({ ok: true });
-  if (getEnrollmentPhase(now) === "closed") return json({ ok: false, reason: "closed" }, 409);
-  if (!sql) return json({ ok: false, reason: "not_configured" }, 503);
+  if (data.website) {
+    logEvent("formulario_rechazado", { motivo: "campo_trampa", http: 200 });
+    return json({ ok: true });
+  }
+  if (getEnrollmentPhase(now) === "closed") return reject("closed", 409);
+  if (!sql) return reject("not_configured", 503);
 
   if (env.TURNSTILE_SECRET_KEY) {
     const human = await verifyTurnstile(
@@ -99,14 +115,15 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
       request.headers.get("cf-connecting-ip"),
       fetchFn,
     );
-    if (!human) return json({ ok: false, reason: "captcha" }, 403);
+    if (!human) return reject("captcha", 403);
   }
 
   let id: string | null = null;
+  let rows: { id: unknown; nueva?: boolean }[] = [];
   try {
     // Si la persona vuelve a enviar el formulario, se actualiza su registro pendiente.
     // Un registro pagado, becado, rechazado o reembolsado nunca se sobrescribe desde la web.
-    const rows = await sql`
+    rows = await sql`
       insert into inscripciones
         (cohorte, nombre, apellidos, correo, celular, pais, fecha_nacimiento, motivos, fuente, utm, acepto_terminos_en)
       values
@@ -124,13 +141,30 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
         acepto_terminos_en = excluded.acepto_terminos_en,
         actualizado_en = now()
       where inscripciones.estado = 'pendiente' and inscripciones.tipo = 'pagante'
-      returning id
+      returning id, creado_en = actualizado_en as nueva
     `;
     id = rows[0] ? String(rows[0].id) : null;
   } catch (error) {
     // Sin datos personales en los registros del servidor.
-    console.error("inscripciones: error al guardar", (error as { code?: string })?.code ?? "desconocido");
+    logError("inscripcion_no_guardada", { codigo: (error as { code?: string })?.code ?? "desconocido" });
     return json({ ok: false, reason: "error" }, 500);
+  }
+
+  // Sin id: ese correo ya tiene un registro que la web no puede modificar (pagado, becado, etc.).
+  if (id) {
+    logEvent("inscripcion_guardada", {
+      inscripcion: id,
+      nueva: rows[0].nueva,
+      cohorte: program.cohort,
+      correo: redact(data.correo),
+      pais: data.pais,
+      fuente: data.fuente,
+      motivos: data.motivos,
+      utm: redact(data.utm),
+      dni_recibido: Boolean(data.dni),
+      device_id: receivedDeviceId(body),
+      navegador: request.headers.get("user-agent")?.slice(0, 300),
+    });
   }
 
   const syncLater = () => {
@@ -143,14 +177,14 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
     return json({ ok: true });
   }
   // Ese correo ya tiene un registro que no admite un nuevo cobro desde la web.
-  if (!id) return json({ ok: false, reason: "contact" }, 409);
+  if (!id) return reject("contact", 409);
 
   try {
     const [slot] = await sql`
       select o_precio_tipo, o_monto::float8 as o_monto
       from reservar_cupo(${id}, ${EARLY_BIRD_SLOTS}, ${RESERVATION_MINUTES}, ${getPriceTier(now).pen},
         ${getPriceTier(now).pen}, ${CURRENCY})`;
-    if (!slot) return json({ ok: false, reason: "contact" }, 409);
+    if (!slot) return reject("contact", 409, { inscripcion: id });
     // Prueba con pago real: importe reducido y sin ocupar un cupo early bird.
     if (isTestEmail(env, data.correo)) {
       slot.o_precio_tipo = "regular";
@@ -180,7 +214,7 @@ export const handleEnrollment = async (request: Request, sql: Sql | null, option
     syncLater();
     return json({ ok: true, checkoutUrl: order.checkoutUrl });
   } catch (error) {
-    console.error("inscripciones: no se pudo crear el cobro", id, (error as Error).message.slice(0, 120));
+    logError("cobro_no_iniciado", { inscripcion: id, error: errorText(error) });
     // Sin cobro creado, el cupo apartado se libera de inmediato.
     await sql`update inscripciones set reserva_vence_en = null where id = ${id} and estado = 'pendiente'`.catch(() => {});
     syncLater();

@@ -5,6 +5,7 @@
 import { CONTACT_EMAIL, program } from "../src/config/program";
 import { EMAIL_FROM } from "./config";
 import { emailEnabled, type Env, type Sql } from "./env";
+import { errorText, logError, logEvent } from "./log";
 import type { Fetch } from "./mercadopago";
 
 const escapeHtml = (text: string) =>
@@ -103,9 +104,10 @@ export const sendWelcome = async (sql: Sql, env: Partial<Env>, id: string, fetch
     });
     if (!response.ok) throw new Error(`resend: HTTP ${response.status}`);
     await sql`update inscripciones set correo_enviado_en = now() where id = ${id}`;
+    logEvent("correo_enviado", { inscripcion: id });
     return true;
   } catch (error) {
-    console.error("correo: pendiente de reintento", id, (error as Error).message.slice(0, 120));
+    logError("correo_fallido", { inscripcion: id, error: errorText(error) });
     return false;
   }
 };

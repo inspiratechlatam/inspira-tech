@@ -1,6 +1,7 @@
 /** Mercado Pago (Checkout Pro con la API de Orders): crear el cobro, consultar la orden y verificar notificaciones. */
 import { program } from "../src/config/program";
 import { EXCLUDED_PAYMENT_TYPES, SEND_PAYER_TO_MP, STATEMENT_DESCRIPTOR } from "./config";
+import { errorText, logError, logEvent, redact, redactError } from "./log";
 
 const API = "https://api.mercadopago.com";
 
@@ -35,15 +36,9 @@ const payerPhone = (celular: string) =>
 export const externalReference = (id: string) => `insc-${id}`;
 export const inscripcionIdFrom = (reference: unknown) => /^insc-(\d+)$/.exec(String(reference ?? ""))?.[1] ?? null;
 
-/** Código de error que informa Mercado Pago, sin datos personales, para poder diagnosticar. */
-const errorCode = async (response: Response) => {
-  try {
-    const body = (await response.json()) as { errors?: { code?: string }[] };
-    return body.errors?.[0]?.code ?? "sin_codigo";
-  } catch {
-    return "sin_cuerpo";
-  }
-};
+/** Cuerpo de la respuesta, o null si no es JSON. */
+type OrderAnswer = { id?: string; checkout_url?: string; errors?: { code?: string }[] } | null;
+const readJson = (response: Response): Promise<OrderAnswer> => response.json().catch(() => null);
 
 export const createOrder = async (token: string, input: OrderInput, fetchFn: Fetch = fetch) => {
   const isPublic = input.siteOrigin.startsWith("https://");
@@ -91,21 +86,45 @@ export const createOrder = async (token: string, input: OrderInput, fetchFn: Fet
     },
   };
 
-  const response = await fetchFn(`${API}/v1/orders`, {
+  const url = `${API}/v1/orders`;
+  const headers = {
+    authorization: `Bearer ${token}`,
+    "content-type": "application/json",
+    // Un intento nuevo = una orden nueva; si la petición se repite por red, no se duplica.
+    "x-idempotency-key": crypto.randomUUID(),
+    ...(input.deviceId ? { "x-meli-session-id": input.deviceId } : {}),
+  };
+  const trace = {
+    inscripcion: input.inscripcionId,
+    monto: input.monto,
+    precio_tipo: input.precioTipo,
+    device_id: input.deviceId ?? null,
+  };
+  // Lo que se le pide a Mercado Pago, para compararlo con su documentación.
+  logEvent("orden_solicitada", { ...trace, request: { method: "POST", url, headers: redact(headers), body: redact(body) } });
+
+  const startedAt = Date.now();
+  const response = await fetchFn(url, {
     method: "POST",
-    headers: {
-      authorization: `Bearer ${token}`,
-      "content-type": "application/json",
-      // Un intento nuevo = una orden nueva; si la petición se repite por red, no se duplica.
-      "x-idempotency-key": crypto.randomUUID(),
-      ...(input.deviceId ? { "x-meli-session-id": input.deviceId } : {}),
-    },
+    headers,
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10_000),
+  }).catch((error) => {
+    logError("orden_fallida", { ...trace, motivo: "sin_respuesta", error: errorText(error), duracion_ms: Date.now() - startedAt });
+    throw error;
   });
-  if (!response.ok) throw new Error(`orden: HTTP ${response.status} ${await errorCode(response)}`);
-  const result = (await response.json()) as { id?: string; checkout_url?: string };
-  if (!result.id || !result.checkout_url) throw new Error("orden: respuesta incompleta");
+  const result = await readJson(response);
+  const answer = { http: response.status, mp_request_id: response.headers.get("x-request-id"), duracion_ms: Date.now() - startedAt };
+  if (!response.ok) {
+    const code = result?.errors?.[0]?.code ?? "sin_codigo";
+    logError("orden_fallida", { ...trace, ...answer, motivo: code, response: redactError(result) });
+    throw new Error(`orden: HTTP ${response.status} ${code}`);
+  }
+  if (!result?.id || !result.checkout_url) {
+    logError("orden_fallida", { ...trace, ...answer, motivo: "respuesta_incompleta", response: redactError(result) });
+    throw new Error("orden: respuesta incompleta");
+  }
+  logEvent("orden_creada", { ...trace, ...answer, orden: result.id, response: redact(result) });
   return { id: result.id, checkoutUrl: result.checkout_url };
 };
 
@@ -141,7 +160,10 @@ export const getOrder = async (token: string, id: string, fetchFn: Fetch = fetch
       signal: AbortSignal.timeout(10_000),
     });
     if (response.status === 404) continue;
-    if (!response.ok) throw new Error(`orden: HTTP ${response.status}`);
+    if (!response.ok) {
+      const code = (await readJson(response))?.errors?.[0]?.code ?? "sin_codigo";
+      throw new Error(`orden: HTTP ${response.status} ${code} (request ${response.headers.get("x-request-id") ?? "?"})`);
+    }
     return (await response.json()) as Order;
   }
   return null;
