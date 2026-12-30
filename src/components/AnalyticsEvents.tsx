@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { track } from "@/lib/analytics";
-import { ignoreError } from "@/lib/utils";
+import { warnError } from "@/lib/utils";
 
 const AnalyticsEvents = () => {
   const location = useLocation();
@@ -19,7 +19,7 @@ const AnalyticsEvents = () => {
         if (url.origin === window.location.origin || !/^https?:$/.test(url.protocol)) return;
         track("Outbound Link Clicked", { host: url.host, url: url.origin + url.pathname, page: window.location.pathname });
       } catch (error) {
-        ignoreError(error);
+        warnError("No se pudo medir el clic en un enlace externo", error);
       }
     };
     document.addEventListener("click", onClick);

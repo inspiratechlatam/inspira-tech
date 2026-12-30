@@ -8,7 +8,7 @@ import { track } from "@/lib/analytics";
 import { submitLead } from "@/lib/leads";
 import { DIAL_CODES, RETO_VIRAL_VISIBLE, recursos, retoViral, type Block, type Recurso } from "@/config/recursos";
 import { TURNSTILE_SITE_KEY, program } from "@/config/program";
-import { ignoreError } from "@/lib/utils";
+import { warnError } from "@/lib/utils";
 
 const inputClass =
   "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-inspira-purple focus:outline-none focus:ring-2 focus:ring-inspira-purple/30";
@@ -420,7 +420,7 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
     try {
       if (localStorage.getItem(unlockKey(recurso.id))) setStatus("done");
     } catch (error) {
-      ignoreError(error);
+      warnError("No se pudo leer si el recurso está desbloqueado", error);
     }
   }, [recurso.id]);
 
@@ -442,7 +442,7 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
       try {
         localStorage.setItem(unlockKey(recurso.id), "1");
       } catch (error) {
-        ignoreError(error);
+        warnError("No se pudo guardar el desbloqueo del recurso", error);
       }
       setStatus("done");
       return;

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ignoreError } from "@/lib/utils";
+import { warnError } from "@/lib/utils";
 
 type InstagramEmbedProps = {
   src: string;
@@ -17,7 +17,7 @@ const InstagramEmbed = ({ src }: InstagramEmbedProps) => {
         const next = data?.type === "MEASURE" ? data?.details?.height : null;
         if (typeof next === "number" && next > 200 && next < 2000) setHeight(Math.ceil(next));
       } catch (error) {
-        ignoreError(error);
+        warnError("No se pudo leer el mensaje de Instagram", error);
       }
     };
     window.addEventListener("message", onMessage);

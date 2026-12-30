@@ -5,4 +5,4 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export const ignoreError = (_error: unknown) => undefined;
+export const warnError = (context: string, error: unknown) => console.warn(context, error);

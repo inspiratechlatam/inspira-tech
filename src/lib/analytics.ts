@@ -1,5 +1,5 @@
 import mixpanel from "mixpanel-browser";
-import { ignoreError } from "@/lib/utils";
+import { warnError } from "@/lib/utils";
 
 const MIXPANEL_PUBLIC_TOKEN = "59bbbbd8fd986a0d21c0a5322a43d7d8";
 const MIXPANEL_API_HOST = "";
@@ -29,7 +29,7 @@ export const setConsent = (value: Exclude<Consent, null>) => {
   try {
     localStorage.setItem(CONSENT_KEY, value);
   } catch (error) {
-    ignoreError(error);
+    warnError("No se pudo guardar la elección de cookies", error);
   }
   if (value === "granted") {
     if (initialized) mixpanel.opt_in_tracking();
@@ -43,7 +43,7 @@ export const resetConsent = () => {
   try {
     localStorage.removeItem(CONSENT_KEY);
   } catch (error) {
-    ignoreError(error);
+    warnError("No se pudo borrar la elección de cookies", error);
   }
   if (initialized) mixpanel.opt_out_tracking();
   window.dispatchEvent(new Event("inspira:reset-consent"));
@@ -95,6 +95,6 @@ export const track = (event: string, props: EventProps = {}) => {
   try {
     mixpanel.track(event, props);
   } catch (error) {
-    ignoreError(error);
+    warnError("No se pudo enviar el evento a Mixpanel", error);
   }
 };
