@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { ignoreError } from "@/lib/utils";
 
 type InstagramEmbedProps = {
   src: string;
@@ -15,7 +16,9 @@ const InstagramEmbed = ({ src }: InstagramEmbedProps) => {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
         const next = data?.type === "MEASURE" ? data?.details?.height : null;
         if (typeof next === "number" && next > 200 && next < 2000) setHeight(Math.ceil(next));
-      } catch {}
+      } catch (error) {
+        ignoreError(error);
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);

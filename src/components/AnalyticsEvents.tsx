@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { track } from "@/lib/analytics";
+import { ignoreError } from "@/lib/utils";
 
 const AnalyticsEvents = () => {
   const location = useLocation();
@@ -17,7 +18,9 @@ const AnalyticsEvents = () => {
         const url = new URL(link.href, window.location.href);
         if (url.origin === window.location.origin || !/^https?:$/.test(url.protocol)) return;
         track("Outbound Link Clicked", { host: url.host, url: url.origin + url.pathname, page: window.location.pathname });
-      } catch {}
+      } catch (error) {
+        ignoreError(error);
+      }
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

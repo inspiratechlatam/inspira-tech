@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { submitLead } from "@/lib/leads";
 import { DIAL_CODES, RETO_VIRAL_VISIBLE, recursos, retoViral, type Block, type Recurso } from "@/config/recursos";
 import { TURNSTILE_SITE_KEY, program } from "@/config/program";
+import { ignoreError } from "@/lib/utils";
 
 const inputClass =
   "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-inspira-purple focus:outline-none focus:ring-2 focus:ring-inspira-purple/30";
@@ -31,14 +32,18 @@ const Rich = ({ text }: { text: string }) => (
 
 const PromptBox = ({ title, text, resource }: { title: string; text: string; resource: string }) => {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const step = title.match(/^Paso (\d+):\s*(.*)$/);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
+      setCopyFailed(false);
       setCopied(true);
       track("Resource Prompt Copied", { resource, prompt: title.slice(0, 40) });
       setTimeout(() => setCopied(false), 2000);
-    } catch {}
+    } catch {
+      setCopyFailed(true);
+    }
   };
   return (
     <div className="overflow-hidden rounded-2xl bg-[#0b0d3d] shadow-sm ring-1 ring-inspira-darkBlue/20">
@@ -57,6 +62,7 @@ const PromptBox = ({ title, text, resource }: { title: string; text: string; res
           {copied ? <Check className="h-3.5 w-3.5 text-inspira-turquoise" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? "Copiado" : "Copiar prompt"}
         </button>
+        {copyFailed && <p role="alert" className="w-full text-right text-xs font-medium text-red-400">No se pudo copiar. Selecciona el texto.</p>}
       </div>
       <pre className="max-h-80 overflow-auto whitespace-pre-wrap border-t border-white/10 bg-black/20 p-3 font-mono text-[12px] sm:p-4 sm:text-[13px] leading-relaxed text-white/85">{text}</pre>
     </div>
@@ -413,7 +419,9 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   useEffect(() => {
     try {
       if (localStorage.getItem(unlockKey(recurso.id))) setStatus("done");
-    } catch {}
+    } catch (error) {
+      ignoreError(error);
+    }
   }, [recurso.id]);
 
   const unlocked = status === "done";
@@ -433,7 +441,9 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
       track("Resource Unlocked", { resource: recurso.id });
       try {
         localStorage.setItem(unlockKey(recurso.id), "1");
-      } catch {}
+      } catch (error) {
+        ignoreError(error);
+      }
       setStatus("done");
       return;
     }

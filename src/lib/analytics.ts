@@ -1,4 +1,5 @@
 import mixpanel from "mixpanel-browser";
+import { ignoreError } from "@/lib/utils";
 
 const MIXPANEL_PUBLIC_TOKEN = "59bbbbd8fd986a0d21c0a5322a43d7d8";
 const MIXPANEL_API_HOST = "";
@@ -27,7 +28,9 @@ export const getConsent = (): Consent => {
 export const setConsent = (value: Exclude<Consent, null>) => {
   try {
     localStorage.setItem(CONSENT_KEY, value);
-  } catch {}
+  } catch (error) {
+    ignoreError(error);
+  }
   if (value === "granted") {
     if (initialized) mixpanel.opt_in_tracking();
     else initAnalytics();
@@ -39,7 +42,9 @@ export const setConsent = (value: Exclude<Consent, null>) => {
 export const resetConsent = () => {
   try {
     localStorage.removeItem(CONSENT_KEY);
-  } catch {}
+  } catch (error) {
+    ignoreError(error);
+  }
   if (initialized) mixpanel.opt_out_tracking();
   window.dispatchEvent(new Event("inspira:reset-consent"));
 };
@@ -89,5 +94,7 @@ export const track = (event: string, props: EventProps = {}) => {
   if (!initialized) return;
   try {
     mixpanel.track(event, props);
-  } catch {}
+  } catch (error) {
+    ignoreError(error);
+  }
 };
