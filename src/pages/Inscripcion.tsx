@@ -130,7 +130,7 @@ const Inscripcion = () => {
       website: values.website ?? "",
       turnstileToken,
       dni: values.pais === "Perú" ? values.dni : undefined,
-      deviceId: getDeviceId(),
+      deviceId: await getDeviceId(),
     });
 
     if ("reason" in result) {
