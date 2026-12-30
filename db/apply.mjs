@@ -1,7 +1,3 @@
-/**
- * Aplica db/schema.sql a la base indicada por DATABASE_URL_UNPOOLED (conexión directa).
- * Uso: npm run db:apply   (lee .env.local, que crea `neon env pull`)
- */
 import { readFile } from "node:fs/promises";
 import { Pool } from "@neondatabase/serverless";
 

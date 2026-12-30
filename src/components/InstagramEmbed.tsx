@@ -1,13 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
+import { warnError } from "@/lib/utils";
 
 type InstagramEmbedProps = {
   src: string;
 };
 
-/**
- * Publicación de Instagram incrustada. Instagram avisa la altura real de su contenido
- * (mensaje "MEASURE"), así que el marco se ajusta solo y nunca queda cortado.
- */
 const InstagramEmbed = ({ src }: InstagramEmbedProps) => {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(640);
@@ -19,8 +16,8 @@ const InstagramEmbed = ({ src }: InstagramEmbedProps) => {
         const data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
         const next = data?.type === "MEASURE" ? data?.details?.height : null;
         if (typeof next === "number" && next > 200 && next < 2000) setHeight(Math.ceil(next));
-      } catch {
-        /* mensaje de otro origen o sin formato: se ignora */
+      } catch (error) {
+        warnError("No se pudo leer el mensaje de Instagram", error);
       }
     };
     window.addEventListener("message", onMessage);

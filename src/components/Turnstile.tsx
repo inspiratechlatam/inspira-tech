@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from "react";
 
 const SCRIPT = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
-/** Anti-spam de Cloudflare Turnstile. Cambia `resetKey` para pedir un token nuevo. */
 const Turnstile = ({ siteKey, onToken, resetKey }: { siteKey: string; onToken: (t: string) => void; resetKey: number }) => {
   const box = useRef<HTMLDivElement>(null);
 

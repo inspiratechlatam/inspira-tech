@@ -1,7 +1,3 @@
-/**
- * POST /api/recursos: guarda nombre, correo y celular de quien pide un recurso gratuito.
- * El recurso se muestra en la web después de enviar el formulario.
- */
 import { z } from "zod";
 import { syncLeads } from "./airtable";
 import { airtableEnabled, json, type Env, type Sql } from "./env";
@@ -21,7 +17,6 @@ const schema = z.object({
   utm: z
     .object({ utm_source: utmValue, utm_medium: utmValue, utm_campaign: utmValue, utm_content: utmValue, utm_term: utmValue })
     .default({}),
-  /** Campo trampa: las personas no lo ven; si llega lleno, es un bot. */
   website: z.string().max(200).optional(),
   turnstileToken: z.string().max(2048).optional(),
 });
@@ -65,7 +60,6 @@ export const handleLead = async (request: Request, sql: Sql | null, options: Opt
       on conflict (recurso, correo) do update set nombre = excluded.nombre, celular = excluded.celular, utm = excluded.utm,
         airtable_sincronizado_en = null`;
   } catch (error) {
-    // Sin datos personales en los registros del servidor.
     console.error("recursos: error al guardar", (error as { code?: string })?.code ?? "desconocido");
     return json({ ok: false, reason: "error" }, 500);
   }

@@ -3,15 +3,10 @@ import { cn } from "@/lib/utils";
 
 type MarqueeProps = {
   children: React.ReactNode;
-  /** Segundos que tarda en dar una vuelta completa. */
   duration?: number;
   className?: string;
 };
 
-/**
- * Fila horizontal que se desliza sola y en bucle, sin que nadie la toque.
- * Se pausa al pasar el mouse y se queda quieta si la persona pidió menos movimiento.
- */
 const Marquee = ({ children, duration = 40, className }: MarqueeProps) => (
   <div
     className={cn(

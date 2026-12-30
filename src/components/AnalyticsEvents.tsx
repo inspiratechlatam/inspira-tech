@@ -1,13 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { track } from "@/lib/analytics";
+import { warnError } from "@/lib/utils";
 
-/**
- * Eventos automáticos de Mixpanel (no pintan nada):
- * - Page Viewed al cambiar de ruta
- * - Outbound Link Clicked al hacer clic en enlaces externos (excepto los botones de inscripción)
- * - Section Viewed la primera vez que se ve cada sección de la landing
- */
 const AnalyticsEvents = () => {
   const location = useLocation();
 
@@ -23,8 +18,8 @@ const AnalyticsEvents = () => {
         const url = new URL(link.href, window.location.href);
         if (url.origin === window.location.origin || !/^https?:$/.test(url.protocol)) return;
         track("Outbound Link Clicked", { host: url.host, url: url.origin + url.pathname, page: window.location.pathname });
-      } catch {
-        /* enlace inválido: se ignora */
+      } catch (error) {
+        warnError("No se pudo medir el clic en un enlace externo", error);
       }
     };
     document.addEventListener("click", onClick);

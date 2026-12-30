@@ -2,8 +2,6 @@ import React from "react";
 import LegalPage from "@/components/LegalPage";
 import { CONTACT_EMAIL, firstClassLabel, priceScheduleLabel, program } from "@/config/program";
 
-// BORRADOR BASE: debe ser revisado por la persona responsable de lo legal antes de publicarse.
-// Reembolsos: política estricta definida por Inspira Tech (plazos en src/config/program.ts).
 const Terminos = () => (
   <LegalPage title="Términos y condiciones" updated="noviembre de 2026">
     <p>

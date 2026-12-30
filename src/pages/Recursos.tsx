@@ -8,6 +8,7 @@ import { track } from "@/lib/analytics";
 import { submitLead } from "@/lib/leads";
 import { DIAL_CODES, RETO_VIRAL_VISIBLE, recursos, retoViral, type Block, type Recurso } from "@/config/recursos";
 import { TURNSTILE_SITE_KEY, program } from "@/config/program";
+import { warnError } from "@/lib/utils";
 
 const inputClass =
   "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 focus:border-inspira-purple focus:outline-none focus:ring-2 focus:ring-inspira-purple/30";
@@ -16,7 +17,6 @@ type Status = "idle" | "sending" | "done" | "error" | "unavailable" | "captcha";
 
 const unlockKey = (id: string) => `inspira_recurso_${id}`;
 
-/** Texto con **negrita** y \`código\`. */
 const Code = ({ text }: { text: string }) => (
   <>
     {text.split("`").map((part, i) =>
@@ -32,15 +32,17 @@ const Rich = ({ text }: { text: string }) => (
 
 const PromptBox = ({ title, text, resource }: { title: string; text: string; resource: string }) => {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const step = title.match(/^Paso (\d+):\s*(.*)$/);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(text);
+      setCopyFailed(false);
       setCopied(true);
       track("Resource Prompt Copied", { resource, prompt: title.slice(0, 40) });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* sin permiso para copiar: la persona puede seleccionar el texto */
+      setCopyFailed(true);
     }
   };
   return (
@@ -60,6 +62,7 @@ const PromptBox = ({ title, text, resource }: { title: string; text: string; res
           {copied ? <Check className="h-3.5 w-3.5 text-inspira-turquoise" /> : <Copy className="h-3.5 w-3.5" />}
           {copied ? "Copiado" : "Copiar prompt"}
         </button>
+        {copyFailed && <p role="alert" className="w-full text-right text-xs font-medium text-red-400">No se pudo copiar. Selecciona el texto.</p>}
       </div>
       <pre className="max-h-80 overflow-auto whitespace-pre-wrap border-t border-white/10 bg-black/20 p-3 font-mono text-[12px] sm:p-4 sm:text-[13px] leading-relaxed text-white/85">{text}</pre>
     </div>
@@ -219,7 +222,6 @@ const PromoCard = ({ block, resource }: { block: Extract<Block, { t: "promo" }>;
   ];
   return (
     <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#040535] via-[#1b1a8a] to-[#4740ff] p-5 text-white shadow-lg sm:p-6 md:p-8">
-      {/* gráfico decorativo */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-inspira-turquoise/25 blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-20 -left-10 h-48 w-48 rounded-full bg-inspira-green/20 blur-2xl" />
       <div aria-hidden="true" className="pointer-events-none absolute right-6 top-6 grid grid-cols-4 gap-2 opacity-40">
@@ -414,12 +416,11 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
   const [attempt, setAttempt] = useState(0);
   const onToken = useCallback((t: string) => setToken(t), []);
 
-  // Quien ya dejó sus datos antes no tiene que volver a escribirlos (solo se guarda un marcador, sin datos personales).
   useEffect(() => {
     try {
       if (localStorage.getItem(unlockKey(recurso.id))) setStatus("done");
-    } catch {
-      /* sin acceso al almacenamiento */
+    } catch (error) {
+      warnError("No se pudo leer si el recurso está desbloqueado", error);
     }
   }, [recurso.id]);
 
@@ -440,8 +441,8 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
       track("Resource Unlocked", { resource: recurso.id });
       try {
         localStorage.setItem(unlockKey(recurso.id), "1");
-      } catch {
-        /* sin acceso al almacenamiento */
+      } catch (error) {
+        warnError("No se pudo guardar el desbloqueo del recurso", error);
       }
       setStatus("done");
       return;
@@ -483,7 +484,6 @@ const ResourceCard = ({ recurso }: { recurso: Recurso }) => {
               <input type="tel" value={celular} onChange={(e) => setCelular(e.target.value)} autoComplete="tel-national" maxLength={20} placeholder="987654321" className={inputClass} />
             </div>
           </div>
-          {/* Campo trampa contra bots */}
           <input type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)} className="absolute -left-[9999px] h-0 w-0 opacity-0" />
           <label className="flex items-start gap-2 text-xs text-gray-600">
             <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} className="mt-0.5" />
@@ -606,7 +606,6 @@ const Recursos = () => {
         </div>
       </section>
 
-      {/* Reto viral: oculto hasta activar RETO_VIRAL_VISIBLE en src/config/recursos.ts */}
       {RETO_VIRAL_VISIBLE && (
         <section className="bg-white px-4 py-10 md:py-14">
           <div className="mx-auto max-w-4xl text-center">

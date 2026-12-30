@@ -1,6 +1,3 @@
-/**
- * Recurso 2: "Las 5 apps que pagas y puedes armar tú" (un prompt maestro por app y el repo de partida).
- */
 import { LEGACY_FORM_URL, program } from "./program";
 import type { Block, Recurso } from "./recursos";
 
@@ -49,7 +46,6 @@ const content: Block[] = [
     ],
   },
 
-  // ======================= 1. MANYCHAT =======================
   { t: "project", n: 1, title: "Tu propio ManyChat", solves: "comentan una palabra en tu reel y reciben tu link por DM, solos." },
   repo("https://github.com/diwenne/openreply"),
   prompt(
@@ -82,7 +78,6 @@ REGLAS:
 - No me hagas poner claves dentro del código.`,
   ),
 
-  // ======================= 2. WISPR FLOW =======================
   { t: "project", n: 2, title: "Tu propio Wispr Flow", solves: "hablas y la IA lo convierte en texto donde esté tu cursor." },
   repo("https://github.com/OpenWhispr/openwhispr"),
   prompt(
@@ -115,7 +110,6 @@ REGLAS:
 - Si una instrucción puede variar según mi sistema operativo o versión, avísame.`,
   ),
 
-  // ======================= 3. LOOM =======================
   { t: "project", n: 3, title: "Tu propio Loom", solves: "grabas tu pantalla y tu cámara y compartes el video con un link." },
   repo("https://github.com/CapSoftware/Cap"),
   prompt(
@@ -148,7 +142,6 @@ REGLAS:
 - No pongas claves en el código: van en el archivo .env.`,
   ),
 
-  // ======================= 4. CALENDLY =======================
   { t: "project", n: 4, title: "Tu propio Calendly", solves: "compartes un link y la gente agenda contigo." },
   repo("https://github.com/calcom/cal.diy"),
   prompt(
@@ -181,7 +174,6 @@ REGLAS:
 - Dime si algo de la licencia limita el uso comercial.`,
   ),
 
-  // ======================= 5. SEGUNDO CEREBRO =======================
   {
     t: "project",
     n: 5,
@@ -222,7 +214,6 @@ REGLAS:
 - Cuando respondas, dime de qué nota sacaste cada dato.`,
   ),
 
-  // ======================= CIERRE =======================
   { t: "h2", text: "Antes de construir (3 reglas)" },
   {
     t: "list",

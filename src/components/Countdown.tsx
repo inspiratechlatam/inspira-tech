@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 
 type CountdownProps = {
-  /** Fecha objetivo (ISO con zona horaria) */
   target: string;
   className?: string;
 };
@@ -10,7 +9,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 const remaining = (target: string) => Math.max(0, new Date(target).getTime() - Date.now());
 
-/** Cuenta regresiva a una fecha real (días, horas, minutos, segundos). */
 const Countdown = ({ target, className }: CountdownProps) => {
   const [ms, setMs] = useState(() => remaining(target));
 

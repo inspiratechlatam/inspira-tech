@@ -2,7 +2,6 @@ import React from "react";
 import Marquee from "./Marquee";
 import { communityPhotos } from "@/config/socialProof";
 
-/** Galería de fotos de la comunidad: se desliza sola y en bucle. */
 const Comunidad = () => (
   <section id="comunidad" className="bg-white py-8 md:py-10">
     <div className="container mx-auto max-w-4xl px-4 text-center">

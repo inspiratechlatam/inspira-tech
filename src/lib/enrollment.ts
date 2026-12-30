@@ -1,30 +1,19 @@
-/**
- * Envío del formulario de inscripción a la API propia (worker/inscripciones.ts).
- * Si el pago está activado, la API devuelve `checkoutUrl` (Mercado Pago, Checkout Pro).
- */
 import { getUtm } from "@/lib/analytics";
 
 export type EnrollmentData = {
   nombre: string;
   apellidos: string;
   correo: string;
-  /** Con código de país, solo dígitos y "+", ej. "+51987654321" */
   celular: string;
   pais: string;
-  /** AAAA-MM-DD */
   fechaNacimiento: string;
-  /** Motivos por los que quiere formar parte (opciones elegidas) */
   motivos: string[];
   fuente: string;
   mayorEdad: boolean;
   acepto: boolean;
-  /** Campo trampa contra bots: siempre vacío para personas. */
   website: string;
-  /** Token de Cloudflare Turnstile; vacío si la verificación no está activada. */
   turnstileToken: string;
-  /** Solo Perú. Se envía a Mercado Pago y no se guarda. */
   dni?: string;
-  /** Dispositivo de quien paga, para el antifraude de Mercado Pago. No se guarda. */
   deviceId?: string;
 };
 

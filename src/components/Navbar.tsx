@@ -7,7 +7,6 @@ import EnrollButton from "./EnrollButton";
 import LanguageSwitch, { Lang } from "./LanguageSwitch";
 
 type NavbarProps = {
-  /** Selector de idioma opcional (solo lo usa la página para empresas). */
   language?: { lang: Lang; onChange: (lang: Lang) => void };
 };
 
@@ -31,7 +30,6 @@ const Navbar = ({ language }: NavbarProps) => {
     };
   }, []);
 
-  // Fondo oscuro fijo en todas las páginas que no son la landing (el texto es blanco)
   const navBackground = !isHomePage || isScrolled ? "bg-inspira-darkBlue shadow-md py-2" : "bg-transparent";
 
   const navLinks = [{

@@ -1,4 +1,3 @@
-/** GET /api/precio: precio vigente para mostrar. No revela cuántos cupos quedan. */
 import { getPriceTier, program } from "../src/config/program";
 import { EARLY_BIRD_SLOTS } from "./config";
 import { json, paymentsEnabled, type Env, type Sql } from "./env";

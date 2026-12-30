@@ -1,18 +1,11 @@
-/**
- * GET /api/contador.gif: cuenta regresiva para correos (los correos no ejecutan JavaScript).
- * La imagen se dibuja al pedirla: muestra lo que falta para que suba el precio de lanzamiento
- * y anima los segundos durante 30 segundos.
- */
 import { program } from "../src/config/program";
 
 const WIDTH = 400;
 const HEIGHT = 110;
 const BOX = { width: 88, height: 100, gap: 12, top: 5, left: 6 };
 const LABELS = ["DIAS", "HORAS", "MIN", "SEG"];
-// Colores: fondo, caja, número, etiqueta.
 const PALETTE = [0x040535, 0x4740ff, 0xffffff, 0x2ae5dc];
 
-// Letras de 5x7 puntos; cada número es una fila de 5 bits.
 const FONT: Record<string, number[]> = {
   "0": [14, 17, 19, 21, 25, 17, 14], "1": [4, 12, 4, 4, 4, 4, 14], "2": [14, 17, 1, 2, 4, 8, 31],
   "3": [30, 1, 1, 14, 1, 1, 30], "4": [2, 6, 10, 18, 31, 2, 2], "5": [31, 16, 30, 1, 1, 17, 14],
@@ -29,7 +22,6 @@ const fill = (f: Frame, x: number, y: number, w: number, h: number, color: numbe
   for (let row = y; row < y + h; row++) f.pixels.fill(color, row * f.width + x, row * f.width + x + w);
 };
 
-/** Escribe texto centrado en `center`. */
 const write = (f: Frame, text: string, center: number, y: number, scale: number, color: number) => {
   let x = Math.round(center - ((text.length * 6 - 1) * scale) / 2);
   for (const char of text) {
@@ -50,7 +42,6 @@ export const timeLeft = (ms: number) => {
 };
 
 const drawBox = (f: Frame, x: number, y: number, value: number, label: string) => {
-  // Caja con esquinas redondeadas.
   const r = 14;
   for (let row = 0; row < BOX.height; row++) {
     const edge = Math.min(row, BOX.height - 1 - row);
@@ -68,7 +59,6 @@ const frame = (left: number, top: number, width: number, height: number): Frame 
 
 const word = (n: number) => [n & 255, (n >> 8) & 255];
 
-/** Datos de un cuadro sin comprimir: códigos de 8 bits y reinicio cada 100 puntos. */
 const encode = ({ left, top, width, height, pixels }: Frame) => {
   const codes: number[] = [];
   for (let i = 0; i < pixels.length; i++) {
@@ -76,7 +66,6 @@ const encode = ({ left, top, width, height, pixels }: Frame) => {
     codes.push(pixels[i]);
   }
   codes.push(129);
-  // Control del cuadro (1 segundo, se queda en pantalla) + posición + datos en bloques de 255.
   const out = [0x21, 0xf9, 4, 4, ...word(100), 0, 0, 0x2c, ...word(left), ...word(top), ...word(width), ...word(height), 0, 7];
   for (let i = 0; i < codes.length; i += 255) {
     const block = codes.slice(i, i + 255);
@@ -98,7 +87,6 @@ export const countdownGif = (msLeft: number, seconds = 30) => {
   let previous: number[] = [];
   for (let second = 0; second < seconds; second++) {
     const values = timeLeft(msLeft - second * 1000);
-    // El primer cuadro va completo; luego solo se redibuja desde la primera caja que cambió.
     const from = second === 0 ? 0 : values.findIndex((v, i) => v !== previous[i]);
     const first = from === -1 ? 3 : from;
     const f = second === 0

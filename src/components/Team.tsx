@@ -5,13 +5,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 type TeamMember = {
   name: string;
   role: string;
-  /** Si no hay foto todavía, se muestran las iniciales. */
   avatar?: string;
   linkedin?: string;
 };
 
-// Para sumar a alguien: agrega una línea aquí con su nombre, rol y (opcional) la ruta de su foto
-// (las fotos nuevas van en public/team). Sin foto se muestran las iniciales.
 const teamMembers: TeamMember[] = [
   { name: "Carmen Nepo", role: "Founder de Inspira Tech", avatar: "/team/carmen-nepo.png" },
   { name: "Mauro Quinteros", role: "Experience & Tech Coordination", avatar: "/team/mauro-quinteros.png" },
@@ -24,7 +21,6 @@ const teamMembers: TeamMember[] = [
   },
 ];
 
-// Flechas debajo del carrusel (anulan el posicionamiento absoluto por defecto)
 const arrowClass =
   "static h-11 w-11 translate-x-0 translate-y-0 border-inspira-purple/30 text-inspira-darkBlue hover:bg-inspira-purple hover:text-white disabled:opacity-30";
 
@@ -45,7 +41,6 @@ const Team = () => (
         subtitle="Personas apasionadas por la tecnología, la educación y la creación de oportunidades en LATAM. Ellos hacen posible Inspira Tech."
       />
 
-      {/* Carrusel horizontal: se desliza con el dedo o arrastrando con el mouse, sin barra de scroll */}
       <Carousel opts={{ align: "start" }} className="-mx-12 sm:mx-0">
         <CarouselContent className="-ml-4 pl-12 sm:pl-0">
           {teamMembers.map((member) => (

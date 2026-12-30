@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { analyticsEnabled, getConsent, setConsent, track } from "@/lib/analytics";
 
-/** Banner de cookies: solo aparece si Mixpanel está configurado y aún no se eligió. */
 const ConsentBanner = () => {
   const [visible, setVisible] = useState(false);
 

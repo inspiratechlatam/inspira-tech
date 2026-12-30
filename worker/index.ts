@@ -1,6 +1,3 @@
-/**
- * Servidor en Cloudflare Workers. Atiende /api/*; el resto es la web compilada (dist).
- */
 import { neon } from "@neondatabase/serverless";
 import { syncLeads, syncOutstanding } from "./airtable";
 import { handleCountdown } from "./contador";
@@ -17,7 +14,6 @@ type Context = { waitUntil: (task: Promise<unknown>) => void };
 const connect = (env: Env): Sql | null => {
   if (!env.DATABASE_URL) return null;
   const sql = neon(env.DATABASE_URL);
-  // El límite de tiempo (por consulta) evita que la persona se quede en "Enviando..." si la base no responde.
   return (strings, ...values) =>
     sql.query(
       strings.reduce((text, part, i) => `${text}$${i}${part}`),
@@ -40,7 +36,6 @@ export default {
     return json({ ok: false, reason: "not_found" }, 404);
   },
 
-  /** Cada hora: reintenta la copia a Airtable y los correos que hayan quedado pendientes. */
   async scheduled(_event: unknown, env: Env, ctx: Context) {
     const sql = airtableEnabled(env) || emailEnabled(env) ? connect(env) : null;
     if (!sql) return;

@@ -1,10 +1,7 @@
-/**
- * Correo de bienvenida (Resend). Solo se envía a quien ya pagó, una vez.
- * Si falla, la tarea programada lo vuelve a intentar.
- */
 import { CONTACT_EMAIL, program } from "../src/config/program";
 import { EMAIL_FROM } from "./config";
 import { emailEnabled, type Env, type Sql } from "./env";
+import { errorText, logError, logEvent } from "./log";
 import type { Fetch } from "./mercadopago";
 
 const escapeHtml = (text: string) =>
@@ -13,7 +10,6 @@ const escapeHtml = (text: string) =>
 const SITE = "https://www.inspiratech.lat";
 const FONT = "font-family:Poppins,'Segoe UI',Helvetica,Arial,sans-serif;";
 
-/** Diseño con los colores de la web. Tablas y estilos en línea: así se ve igual en Gmail y Outlook. */
 const welcomeHtml = (nombre: string, monto: number) => {
   const detail = (label: string, value: string) =>
     `<tr><td style="${FONT}padding:10px 0;border-bottom:1px solid #e6e8f5;font-size:13px;color:#64748b;">${label}</td>` +
@@ -95,7 +91,6 @@ export const sendWelcome = async (sql: Sql, env: Partial<Env>, id: string, fetch
       headers: {
         authorization: `Bearer ${env.RESEND_API_KEY}`,
         "content-type": "application/json",
-        // Si dos avisos llegan a la vez, Resend envía uno solo.
         "idempotency-key": `bienvenida-${id}`,
       },
       body: JSON.stringify({ from: EMAIL_FROM, to: [row.correo], reply_to: CONTACT_EMAIL, ...welcomeMessage(row.nombre, row.monto) }),
@@ -103,9 +98,10 @@ export const sendWelcome = async (sql: Sql, env: Partial<Env>, id: string, fetch
     });
     if (!response.ok) throw new Error(`resend: HTTP ${response.status}`);
     await sql`update inscripciones set correo_enviado_en = now() where id = ${id}`;
+    logEvent("correo_enviado", { inscripcion: id });
     return true;
   } catch (error) {
-    console.error("correo: pendiente de reintento", id, (error as Error).message.slice(0, 120));
+    logError("correo_fallido", { inscripcion: id, error: errorText(error) });
     return false;
   }
 };
